@@ -1,130 +1,139 @@
-import Logo from "@/Components/Logo";
-import PublicLayout from "@/Layouts/PublicLayout";
-import { Link, useForm } from "@inertiajs/react";
-import { useEffect } from "react";
-import { KeyIcon, UserIcon } from "../../../lib/Icon";
-import InputWithIcon from "@/Components/InputWithIcon";
-import { Button } from "@/Components/ui/button";
+import { Head, Link, useForm } from "@inertiajs/react";
+import AuthSplitLayout from "@/Layouts/AuthSplitLayout";
+import { Input } from "@/Components/ui/input";
 
 export default function Login({ status, canResetPassword }) {
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         email: "",
         password: "",
         remember: false,
     });
 
-    useEffect(() => {
-        return () => {
-            reset("password");
-        };
-    }, []);
-
-    const submit = (e) => {
-        e.preventDefault();
-
+    function submit(event) {
+        event.preventDefault();
         post(route("login"));
-    };
-
-    const onChange = (e) => {
-        const { name, value, type, checked } = e.target;
-        const newValue = type === "checkbox" ? checked : value;
-        console.log(name);
-
-        setData({ ...data, [name]: newValue });
-    };
+    }
 
     return (
-        <div className="flex items-center h-screen bg-slate-100 dark:bg-primary">
-            <div className="hidden w-1/2 p-24 lg:block">
-                <p className="text-sm font-semibold text-foreground  ">
-                    "Everyone should learn how to program a computer because it
-                    teaches you how to think.""
-                    <p>- Steve Jobs</p>
-                </p>
-            </div>
-            <div className="flex items-center w-full lg:p-12 lg:w-1/2">
-                <div className="w-full p-8 shadow-lg lg:w-2/3 bg-primary dark:shadow-slate-700">
-                    <div className="mb-8">
-                        <h2 className="text-lg font-semibold  ">
-                            Masuk ke akun anda
-                        </h2>
-                        <p className="text-xs">
-                            Tidak punya akun?{" "}
-                            <Link className="text-blue-400" href="/register">
-                                Daftar
-                            </Link>
-                        </p>
+        <>
+            <Head title="Masuk" />
+            <AuthSplitLayout title="">
+                {status && (
+                    <p className="mb-5 text-sm text-primary" role="status">
+                        {status}
+                    </p>
+                )}
+                <form onSubmit={submit} className="space-y-4">
+                    <div>
+                        <label
+                            htmlFor="email"
+                            className="mb-2 block text-xs font-medium text-neutral-300"
+                        >
+                            Email
+                        </label>
+                        <Input
+                            id="email"
+                            name="email"
+                            type="email"
+                            autoComplete="username"
+                            autoFocus
+                            required
+                            placeholder="nama@domain.com"
+                            value={data.email}
+                            onChange={(event) =>
+                                setData("email", event.target.value)
+                            }
+                            className="h-9 border-[#242424] bg-black text-sm text-neutral-100 placeholder:text-neutral-600 focus-visible:border-primary focus-visible:ring-primary/40 focus-visible:ring-offset-0"
+                        />
+                        {errors.email && (
+                            <p className="mt-1.5 text-xs text-red-400">
+                                {errors.email}
+                            </p>
+                        )}
                     </div>
-                    <form onSubmit={submit}>
-                        <div className="space-y-2 group">
-                            <label
-                                htmlFor="email"
-                                className="text-sm text-slate-400 "
-                            >
-                                Email
-                            </label>
-                            <InputWithIcon
-                                name="email"
-                                onChange={onChange}
-                                value={data.email}
-                                id="email"
-                                type="email"
-                                placeholder="Your email"
-                                icon={<UserIcon className="w-4 h-4" />}
-                            />
-                            {errors && errors.email && (
-                                <span className="text-xs text-red-600">
-                                    {errors.email}
-                                </span>
-                            )}
-                        </div>
 
-                        <div className="mt-4 space-y-2 group">
-                            <label
-                                htmlFor=""
-                                className="text-sm text-slate-400"
-                            >
-                                Password
-                            </label>
-                            <InputWithIcon
-                                onChange={onChange}
-                                value={data.password}
-                                id="password"
-                                type="password"
-                                placeholder="Password"
-                                name="password"
-                                icon={<KeyIcon className="w-4 h-4" />}
+                    <div>
+                        <label
+                            htmlFor="password"
+                            className="mb-2 block text-xs font-medium text-neutral-300"
+                        >
+                            Password
+                        </label>
+                        <Input
+                            id="password"
+                            name="password"
+                            type="password"
+                            autoComplete="current-password"
+                            required
+                            placeholder="Password"
+                            value={data.password}
+                            onChange={(event) =>
+                                setData("password", event.target.value)
+                            }
+                            className="h-9 border-[#242424] bg-black text-sm text-neutral-100 placeholder:text-neutral-600 focus-visible:border-primary focus-visible:ring-primary/40 focus-visible:ring-offset-0"
+                        />
+                        {errors.password && (
+                            <p className="mt-1.5 text-xs text-red-400">
+                                {errors.password}
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs text-neutral-400">
+                        <label
+                            htmlFor="remember"
+                            className="flex items-center gap-2"
+                        >
+                            <input
+                                id="remember"
+                                name="remember"
+                                type="checkbox"
+                                checked={data.remember}
+                                onChange={(event) =>
+                                    setData("remember", event.target.checked)
+                                }
+                                className="size-3.5 accent-primary"
                             />
-                        </div>
-                        <div className="flex items-center justify-between mt-2 text-xs">
-                            <div className="flex items-center gap-1 text-slate-400">
-                                <input
-                                    name="remember"
-                                    onChange={onChange}
-                                    value={data.remember}
-                                    id="remember"
-                                    type="checkbox"
-                                    className="text-xs rounded-sm bg-slate-950"
-                                />
-                                <label htmlFor="remember">Ingat saya</label>
-                            </div>
+                            Ingat saya
+                        </label>
+                        {canResetPassword && (
                             <Link
-                                href="/forgot-password"
-                                className="text-slate-400 hover:text-white"
+                                href={route("password.request")}
+                                className="transition-colors hover:text-neutral-100"
                             >
                                 Lupa password?
                             </Link>
-                        </div>
-                        <div className="mt-10 group">
-                            <Button variant="secondary" size="lg" type="submit">
-                                Login
-                            </Button>
-                        </div>
-                    </form>
+                        )}
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="h-[34px] w-full rounded-md bg-[#858585] px-4 text-xs font-medium text-black transition-colors hover:bg-[#a1a1a1] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        {processing ? "Memproses..." : "Lanjutkan"}
+                    </button>
+                </form>
+
+                <div className="my-5 flex items-center gap-3 text-xs text-neutral-500">
+                    <span className="h-px flex-1 bg-[#222]" />
+                    <span>Atau</span>
+                    <span className="h-px flex-1 bg-[#222]" />
                 </div>
-            </div>
-        </div>
+
+                <p className="text-xs leading-5 text-neutral-500">
+                    Masuk dengan email yang terdaftar untuk melanjutkan belajar.
+                </p>
+                <p className="mt-5 text-xs text-neutral-500">
+                    Belum punya akun?{" "}
+                    <Link
+                        href={route("register")}
+                        className="font-medium text-primary hover:text-blue-300"
+                    >
+                        Daftar
+                    </Link>
+                </p>
+            </AuthSplitLayout>
+        </>
     );
 }
-
-Login.layout = (page) => <PublicLayout children={page} />;

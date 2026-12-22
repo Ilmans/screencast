@@ -1,99 +1,82 @@
-import React, { Fragment } from "react";
 import Logo from "@/Components/Logo";
 import { Link, usePage } from "@inertiajs/react";
 
+const navigation = [
+    { label: "Seri", href: "/topics" },
+    { label: "Artikel", href: "/articles" },
+    { label: "Premium", href: "/pricing" },
+];
+
 function Footer() {
     const website = usePage().props.website;
-
-    const { topic } = usePage().props;
+    const socialSettings = website?.socials
+        ? typeof website.socials === "string"
+            ? JSON.parse(website.socials)
+            : website.socials
+        : {};
+    const socials = Object.entries(socialSettings).filter(
+        ([, href]) => typeof href === "string" && href.length > 0
+    );
 
     return (
-        <Fragment>
-            <section className="py-12 md:container border-slate-900">
-                <div className="flex flex-col justify-between gap-4 lg:flex-row wrapper">
-                    <div className="lg:w-1/4">
-                        <div className="py-2 -ml-2">
-                            <Logo />
+        <footer className="border-t border-border/70 bg-background">
+            <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_.8fr_.8fr] lg:px-8">
+                <div className="max-w-sm">
+                    <Logo />
+                    <p className="mt-4 text-sm leading-6 text-muted-foreground">
+                        {website?.about ||
+                            "Belajar web development lewat seri, video, dan artikel."}
+                    </p>
+                    {socials.length > 0 && (
+                        <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+                            {socials.map(([name, href]) => (
+                                <a
+                                    key={name}
+                                    href={href}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="text-sm text-muted-foreground transition-colors hover:text-primary"
+                                >
+                                    {name.charAt(0).toUpperCase() +
+                                        name.slice(1)}
+                                </a>
+                            ))}
                         </div>
-                        <p className="text-sm font-medium text-muted-foreground  ">
-                            {website && website.about && website.about}
-                        </p>
-                    </div>
-                    <LinkSection
-                        title="Explore"
-                        links={[
-                            { name: "Home", href: "/" },
-                            { name: "Series", href: "/series" },
-                            { name: "Articles", href: "/articles" },
-                            { name: "Pricing", href: "/pricing" },
-                            // {
-                            //     name: "Kontak Kami",
-                            //     href: "https://wa.me/62895354534986",
-                            // },
-                        ]}
-                    />
-
-                    {/* <LinkSection
-                        title="Topics"
-                        links={topic.series.map((topicc) => ({
-                            name: topicc.name,
-                            href: `/topic/${topicc.slug}`,
-                        }))}
-                    /> */}
-
-                    <LinkSection
-                        title={"Socials"}
-                        links={
-                            website && website.socials
-                                ? Object.keys(JSON.parse(website.socials)).map(
-                                      (social) => ({
-                                          // name = key social with capital first letter , href = value social
-                                          name:
-                                              social.charAt(0).toUpperCase() +
-                                              social.slice(1),
-                                          href: website.socials[social],
-                                      })
-                                  )
-                                : []
-                        }
-                    />
-                    {/* legal */}
-                    <LinkSection
-                        title="Legal"
-                        links={[
-                            { name: "Terms", href: "/terms" },
-                            { name: "Privacy", href: "/privacy" },
-                        ]}
-                    />
+                    )}
                 </div>
-            </section>
-            <div className="flex flex-col items-center justify-center gap-2 p-8 border-t ">
-                <p className="text-xs text-muted-foreground">
-                    Coding asik platform kursus programming
-                </p>
-                <p className="text-xs text-center  ">
-                    <span className="font-semibold">
-                        @Copyright 2023 CodingAsik.
-                    </span>{" "}
-                    All rights reserved, yes, all of them
-                </p>
+
+                <FooterLinks title="Jelajahi" links={navigation} />
+                <FooterLinks
+                    title="Informasi"
+                    links={[
+                        { label: "Privasi", href: "/privacy" },
+                        { label: "Ketentuan", href: "/terms" },
+                        { label: "Dashboard", href: "/dashboard" },
+                    ]}
+                />
             </div>
-        </Fragment>
+            <div className="border-t border-border/70">
+                <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+                    <p>CodingAsik — belajar pemrograman lewat praktik.</p>
+                    <p>© {new Date().getFullYear()} CodingAsik</p>
+                </div>
+            </div>
+        </footer>
     );
 }
 
-function LinkSection({ title, links }) {
+function FooterLinks({ title, links }) {
     return (
-        <div key={title}>
-            <h1 className="mb-4 text-lg font-medium  ">{title}</h1>
-            <ul className="space-y-2 text-sm md:space-y-4  ">
+        <div>
+            <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+            <ul className="mt-4 flex flex-col gap-3">
                 {links.map((link) => (
-                    <li key={link.name}>
+                    <li key={link.href}>
                         <Link
-                            className="text-muted-foreground hover:text-accent-foreground"
                             href={link.href}
+                            className="text-sm text-muted-foreground transition-colors hover:text-primary"
                         >
-                            {link.name}
+                            {link.label}
                         </Link>
                     </li>
                 ))}

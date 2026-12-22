@@ -1,13 +1,37 @@
-import Logo from "@/Components/Logo";
-import PublicLayout from "@/Layouts/PublicLayout";
 import { Head, Link, useForm } from "@inertiajs/react";
-import { useEffect } from "react";
-import { KeyIcon, UserIcon } from "../../../lib/Icon";
-import InputWithIcon from "@/Components/InputWithIcon";
-import { Button } from "@/Components/ui/button";
+import AuthSplitLayout from "@/Layouts/AuthSplitLayout";
+import { Input } from "@/Components/ui/input";
 
-export default function Register({}) {
-    const { data, setData, post, processing, errors, reset } = useForm({
+const fields = [
+    { name: "name", label: "Nama lengkap", type: "text", autocomplete: "name" },
+    {
+        name: "username",
+        label: "Username",
+        type: "text",
+        autocomplete: "username",
+    },
+    {
+        name: "email",
+        label: "Email",
+        type: "email",
+        autocomplete: "email",
+    },
+    {
+        name: "password",
+        label: "Password",
+        type: "password",
+        autocomplete: "new-password",
+    },
+    {
+        name: "password_confirmation",
+        label: "Konfirmasi password",
+        type: "password",
+        autocomplete: "new-password",
+    },
+];
+
+export default function Register() {
+    const { data, setData, post, processing, errors } = useForm({
         name: "",
         username: "",
         email: "",
@@ -15,174 +39,73 @@ export default function Register({}) {
         password_confirmation: "",
     });
 
-    useEffect(() => {
-        return () => {
-            reset("password");
-        };
-    }, []);
-
-    const submit = (e) => {
-        e.preventDefault();
-
+    function submit(event) {
+        event.preventDefault();
         post(route("register"));
-    };
-
-    const onChange = (e) => {
-        const { name, value, type, checked } = e.target;
-        const newValue = type === "checkbox" ? checked : value;
-
-        setData({ ...data, [name]: newValue });
-    };
+    }
 
     return (
-        <div className="relative flex items-center justify-center h-screen overflow-hidden isolate bg-slate-100 dark:bg-primary">
-            <Head title="Register" />
-            <div
-                className="absolute hidden md:block -left-96 dark:-z-0 -z-10 transform-gpu blur-3xl "
-                aria-hidden="true"
-            >
-                <div
-                    className="aspect-[801/1036] w-[50.0625rem] bg-gradient-to-tr from-violet-500 to-blue-600 opacity-30"
-                    style={{
-                        clipPath:
-                            "polygon(63.1% 29.6%, 100% 17.2%, 76.7% 3.1%, 48.4% 0.1%, 44.6% 4.8%, 54.5% 25.4%, 59.8% 49.1%, 55.3% 57.9%, 44.5% 57.3%, 27.8% 48%, 35.1% 81.6%, 0% 97.8%, 39.3% 100%, 35.3% 81.5%, 97.2% 52.8%, 63.1% 29.6%)",
-                    }}
-                />
-            </div>
+        <>
+            <Head title="Daftar" />
+            <AuthSplitLayout title="Buat akun CodingAsik">
+                <form onSubmit={submit} className="space-y-3">
+                    {fields.map((field) => (
+                        <div key={field.name}>
+                            <label
+                                htmlFor={field.name}
+                                className="mb-1.5 block text-xs font-medium text-neutral-300"
+                            >
+                                {field.label}
+                            </label>
+                            <Input
+                                id={field.name}
+                                name={field.name}
+                                type={field.type}
+                                autoComplete={field.autocomplete}
+                                required
+                                placeholder={
+                                    field.name === "email"
+                                        ? "nama@domain.com"
+                                        : field.label
+                                }
+                                value={data[field.name]}
+                                onChange={(event) =>
+                                    setData(field.name, event.target.value)
+                                }
+                                className="h-9 border-[#242424] bg-black text-sm text-neutral-100 placeholder:text-neutral-600 focus-visible:border-primary focus-visible:ring-primary/40 focus-visible:ring-offset-0"
+                            />
+                            {errors[field.name] && (
+                                <p className="mt-1 text-xs text-red-400">
+                                    {errors[field.name]}
+                                </p>
+                            )}
+                        </div>
+                    ))}
 
-            <div className="flex items-center w-full lg:p-12 lg:w-1/2">
-                <div className="w-full p-8 shadow-lg lg:w-2/3 bg-primary dark:shadow-slate-700">
-                    <div className="mb-8">
-                        <h2 className="text-lg font-semibold  ">Daftar Akun</h2>
-                        <p className="text-xs">
-                            Sudah punya akun?{" "}
-                            <Link className="text-blue-400" href="/login">
-                                Masuk
-                            </Link>
-                        </p>
-                    </div>
-                    <form onSubmit={submit}>
-                        <div className="space-y-2 group">
-                            <label
-                                htmlFor="email"
-                                className="text-sm text-slate-400 "
-                            >
-                                Nama Lengkap
-                            </label>
-                            <InputWithIcon
-                                name="name"
-                                onChange={onChange}
-                                value={data.name}
-                                id="name"
-                                placeholder="Nama Lengkap"
-                                icon={<UserIcon className="w-4 h-4" />}
-                            />
-                            {errors && errors.name && (
-                                <span className="text-xs text-red-600">
-                                    {errors.name}
-                                </span>
-                            )}
-                        </div>
-                        <div className="mt-4 space-y-2 group">
-                            <label
-                                htmlFor="email"
-                                className="text-sm text-slate-400 "
-                            >
-                                Username
-                            </label>
-                            <InputWithIcon
-                                name="username"
-                                onChange={onChange}
-                                value={data.username}
-                                id="username"
-                                type="text"
-                                placeholder="Nama Pengguna"
-                                icon={<UserIcon className="w-4 h-4" />}
-                            />
-                            {errors && errors.username && (
-                                <span className="text-xs text-red-600">
-                                    {errors.username}
-                                </span>
-                            )}
-                        </div>
-                        <div className="mt-4 space-y-2 group">
-                            <label
-                                htmlFor="email"
-                                className="text-sm text-slate-400 "
-                            >
-                                Email
-                            </label>
-                            <InputWithIcon
-                                name="email"
-                                onChange={onChange}
-                                value={data.email}
-                                id="email"
-                                type="email"
-                                placeholder="Your email"
-                                icon={<UserIcon className="w-4 h-4" />}
-                            />
-                            {errors && errors.email && (
-                                <span className="text-xs text-red-600">
-                                    {errors.email}
-                                </span>
-                            )}
-                        </div>
+                    <button
+                        type="submit"
+                        disabled={processing}
+                        className="h-[34px] w-full rounded-md bg-[#858585] px-4 text-xs font-medium text-black transition-colors hover:bg-[#a1a1a1] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        {processing ? "Memproses..." : "Lanjutkan"}
+                    </button>
+                </form>
 
-                        <div className="mt-4 space-y-2 group">
-                            <label
-                                htmlFor=""
-                                className="text-sm text-slate-400"
-                            >
-                                Password
-                            </label>
-                            <InputWithIcon
-                                onChange={onChange}
-                                value={data.password}
-                                id="password"
-                                type="password"
-                                placeholder="Password"
-                                name="password"
-                                icon={<KeyIcon className="w-4 h-4" />}
-                            />
-                            {errors && errors.password && (
-                                <span className="text-xs text-red-600">
-                                    {errors.password}
-                                </span>
-                            )}
-                        </div>
-                        <div className="mt-4 space-y-2 group">
-                            <label
-                                htmlFor=""
-                                className="text-sm text-slate-400"
-                            >
-                                Konfirmasi Password
-                            </label>
-                            <InputWithIcon
-                                onChange={onChange}
-                                value={data.password_confirmation}
-                                id="password_confirmation"
-                                type="password"
-                                placeholder="Password"
-                                name="password_confirmation"
-                                icon={<KeyIcon className="w-4 h-4" />}
-                            />
-                            {errors && errors.password_confirmation && (
-                                <span className="text-xs text-red-600">
-                                    {errors.password_confirmation}
-                                </span>
-                            )}
-                        </div>
-
-                        <div className="mt-10 group">
-                            <Button variant="secondary" size="lg" type="submit">
-                                Daftar
-                            </Button>
-                        </div>
-                    </form>
+                <div className="my-4 flex items-center gap-3 text-xs text-neutral-500">
+                    <span className="h-px flex-1 bg-[#222]" />
+                    <span>Atau</span>
+                    <span className="h-px flex-1 bg-[#222]" />
                 </div>
-            </div>
-        </div>
+                <p className="text-xs text-neutral-500">
+                    Sudah punya akun?{" "}
+                    <Link
+                        href={route("login")}
+                        className="font-medium text-primary hover:text-blue-300"
+                    >
+                        Masuk
+                    </Link>
+                </p>
+            </AuthSplitLayout>
+        </>
     );
 }
-
-Register.layout = (page) => <PublicLayout children={page} />;

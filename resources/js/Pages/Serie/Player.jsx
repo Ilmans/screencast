@@ -1,6 +1,6 @@
 import React, { Fragment, useEffect, useRef, useState } from "react";
 
-import ReactPlayer from "react-player/youtube";
+import ReactPlayer from "react-player";
 import { needLogin, FakeVideoPlayer } from "@/Components/Page/FakeVideoPlayer";
 import { usePage } from "@inertiajs/react";
 import axios from "axios";
@@ -71,14 +71,16 @@ function Player({ video }) {
                     <div style={{ width: "100%", height: "100%" }}>
                         <div style={{ width: "100%", height: "100%" }}>
                             <ReactPlayer
-                                onProgress={(e) => {
-                                    setCurrentTime(e.playedSeconds);
+                                onTimeUpdate={(event) => {
+                                    setCurrentTime(
+                                        event.currentTarget.currentTime
+                                    );
                                 }}
                                 //show controls
                                 controls={true}
                                 height="100%"
                                 width="100%"
-                                url={
+                                src={
                                     "https://www.youtube.com/watch?v=" +
                                     video.unique_video_id
                                 }

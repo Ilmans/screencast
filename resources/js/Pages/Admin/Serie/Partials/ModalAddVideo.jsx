@@ -17,7 +17,7 @@ import {
 import { useForm } from "@inertiajs/react";
 import MDEditor from "@uiw/react-md-editor";
 
-import "@uiw/react-md-editor/dist/mdeditor.css";
+import "@uiw/react-md-editor/markdown-editor.css";
 import "./../../../../../css/md-custom.css";
 
 import React from "react";

@@ -1,7 +1,7 @@
 import PublicLayout from "@/Layouts/PublicLayout";
 import UserLayout from "@/Layouts/UserLayout";
 import React from "react";
-import { ReactMarkdown } from "react-markdown/lib/react-markdown";
+import ReactMarkdown from "react-markdown";
 
 function Show({page}) {
     return (
@@ -12,7 +12,7 @@ function Show({page}) {
                 aria-hidden="true"
             >
                 <div
-                    className="aspect-[801/1036] w-[50.0625rem] bg-gradient-to-tr from-violet-500 to-blue-600 opacity-30"
+                    className="aspect-[801/1036] w-[50.0625rem] bg-linear-to-tr from-primary to-transparent opacity-20"
                     style={{
                         clipPath:
                             "polygon(63.1% 29.6%, 100% 17.2%, 76.7% 3.1%, 48.4% 0.1%, 44.6% 4.8%, 54.5% 25.4%, 59.8% 49.1%, 55.3% 57.9%, 44.5% 57.3%, 27.8% 48%, 35.1% 81.6%, 0% 97.8%, 39.3% 100%, 35.3% 81.5%, 97.2% 52.8%, 63.1% 29.6%)",

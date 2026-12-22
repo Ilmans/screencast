@@ -50,7 +50,7 @@ function ShareSosmed({ vertical = true }) {
     return (
         <div className={`flex flex-col gap-2 mt-4 sm:flex-row sm:items-center`}>
             {vertical && (
-                <h4 className="flex items-center justify-start w-20 h-8 pl-4 font-semibold text-white rounded-l-full bg-gradient-to-r from-violet-700 to-transparent via-primary-500">
+                <h4 className="flex h-8 w-20 items-center justify-start rounded-l-full bg-linear-to-r from-primary to-transparent pl-4 font-semibold text-white">
                     Share
                 </h4>
             )}

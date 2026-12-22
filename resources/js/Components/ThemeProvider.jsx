@@ -1,40 +1,41 @@
-import BadgeButton from "@/Components/BadgeButton";
-import { Link } from "@inertiajs/react";
 import { IconMoon, IconSun } from "@tabler/icons-react";
-import React, { Fragment, useState } from "react";
+import React, { useEffect, useState } from "react";
 
 function ThemeProvider() {
-    function disableTransitionsTemporarily() {
-        document.documentElement.classList.add("[&_*]:!transition-none");
-        window.setTimeout(() => {
-            document.documentElement.classList.remove("[&_*]:!transition-none");
-        }, 0);
-    }
+    const [isDark, setIsDark] = useState(true);
+
+    useEffect(() => {
+        setIsDark(document.documentElement.classList.contains("dark"));
+    }, []);
+
     function toggleMode() {
-        disableTransitionsTemporarily();
-
-        let darkModeMediaQuery = window.matchMedia(
-            "(prefers-color-scheme: dark)"
-        );
-        let isSystemDarkMode = darkModeMediaQuery.matches;
-        let isDarkMode = document.documentElement.classList.toggle("dark");
-
-        if (isDarkMode === isSystemDarkMode) {
-            delete window.localStorage.isDarkMode;
-        } else {
-            window.localStorage.isDarkMode = isDarkMode;
-        }
+        const nextIsDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.add("theme-transition-suppressed");
+        document.documentElement.classList.toggle("dark", nextIsDark);
+        document.documentElement.classList.toggle("light", !nextIsDark);
+        window.localStorage.setItem("theme", nextIsDark ? "dark" : "light");
+        window.localStorage.removeItem("isDarkMode");
+        window.requestAnimationFrame(() => {
+            document.documentElement.classList.remove(
+                "theme-transition-suppressed"
+            );
+        });
+        setIsDark(nextIsDark);
     }
 
     return (
         <button
             type="button"
-            className="flex cursor-pointer text-muted-foreground hover:text-foreground items-center justify-center rounded-full focus:outline-none"
-            aria-label="Toggle dark mode"
+            className="inline-flex size-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={`Aktifkan tema ${isDark ? "terang" : "gelap"}`}
+            title={`Aktifkan tema ${isDark ? "terang" : "gelap"}`}
             onClick={toggleMode}
         >
-            <IconSun className="dark:hidden w-4 h-4" />
-            <IconMoon className="hidden dark:block w-4 h-4" />
+            {isDark ? (
+                <IconSun aria-hidden="true" size={18} />
+            ) : (
+                <IconMoon aria-hidden="true" size={18} />
+            )}
         </button>
     );
 }

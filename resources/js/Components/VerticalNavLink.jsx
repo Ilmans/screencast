@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Link } from "@inertiajs/react";
 import React from "react";
-import * as icons from "@tabler/icons-react";
 import Icon from "./Icon";
 
 function VerticalNavLink({ icon, active, ...props }) {

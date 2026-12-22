@@ -1,7 +1,7 @@
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
 import MDeditor from "@uiw/react-md-editor";
-import "@uiw/react-md-editor/dist/mdeditor.css";
+import "@uiw/react-md-editor/markdown-editor.css";
 import "./../../../../css/md-custom.css";
 import Select from "react-select";
 

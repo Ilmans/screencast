@@ -1,59 +1,51 @@
 import React from "react";
-import { BookIcon, ClockIcon } from "../../../lib/Icon";
+import { IconBook2, IconClock } from "@tabler/icons-react";
 import { Link } from "@inertiajs/react";
 import { convertSecondsToHours } from "../../../lib/Helper";
-import { LazyLoadImage } from "react-lazy-load-image-component";
-import "react-lazy-load-image-component/src/effects/opacity.css";
 
 function Serie({ serie }) {
+    const image = serie.image?.startsWith("http")
+        ? serie.image
+        : `/images/series/thumbnails/${serie.image}`;
+
     return (
         <Link
             href={`/serie/${serie.slug}`}
-            className="space-y-2 rounded-lg  "
-            key={serie.id}
+            className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-            <div className="">
-                <LazyLoadImage
-                    className="object-cover w-full h-full rounded-lg"
-                    src={`${
-                        serie.image.includes("https")
-                            ? serie.image
-                            : `/images/series/thumbnails/${serie.image}`
-                    }`}
+            <div className="overflow-hidden rounded-xl border border-border/70 bg-card">
+                <img
+                    className="aspect-[16/10] w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                    src={image}
                     alt=""
-                    effect="opacity"
-                    delayTime={1000}
+                    loading="lazy"
                 />
             </div>
-            <div className="flex gap-2 ">
-                {serie.topics.map((topic, i) => (
+            <div className="mt-4 flex flex-wrap gap-2">
+                {serie.topics?.map((topic) => (
                     <div
-                        className="text-sm font-semibold text-blue-400 rounded-lg  "
-                        key={i}
+                        className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
+                        key={topic.id}
                     >
                         {topic.name}
                     </div>
                 ))}
             </div>
-            <h2 className="mb-2 text-sm font-semibold text-foreground ">
+            <h2 className="mt-3 text-xl font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
                 {serie.title}
             </h2>
-            <p className="mb-2 text-xs text-muted-foreground line-clamp-2">
-                {serie.teaser}
+            <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">
+                {serie.description}
             </p>
-            <div className="flex gap-2 mt-2 text-blue-600 text-muted dark:text-blue-200">
-                <div className="flex items-center gap-1">
-                    <ClockIcon />
-                    <span className="text-xs">
-                        {convertSecondsToHours(serie.videos_sum_seconds_time)}{" "}
-                    </span>
-                </div>
-                <div className="flex items-center gap-1">
-                    <BookIcon className="w-4 h-4" />
-                    <span className="text-xs">
-                        {serie.videos_count} Episode
-                    </span>
-                </div>
+            <div className="mt-4 flex items-center gap-5 text-sm text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5">
+                    <IconBook2 aria-hidden="true" size={16} />
+                    {serie.videos_count} episode
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                    <IconClock aria-hidden="true" size={16} />
+                    {convertSecondsToHours(serie.videos_sum_seconds_time)}
+                </span>
             </div>
         </Link>
     );

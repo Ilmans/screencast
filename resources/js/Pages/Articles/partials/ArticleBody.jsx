@@ -32,9 +32,9 @@ function ArticleBody({ markdown }) {
         setWhichCopied(children);
     };
     return (
-        <ReactMarkdown
-            className="space-y-8 text-lg font-syne text-foreground markdown"
-            components={{
+        <div className="space-y-8 text-lg font-syne text-foreground markdown">
+            <ReactMarkdown
+                components={{
                 code({ node, inline, className, children, ...props }) {
                     const text = String(children).replace(/\n$/, "");
                     const match = /language-(\w+)/.exec(className || "");
@@ -78,10 +78,11 @@ function ArticleBody({ markdown }) {
                         </code>
                     );
                 },
-            }}
-        >
-            {markdown}
-        </ReactMarkdown>
+                }}
+            >
+                {markdown}
+            </ReactMarkdown>
+        </div>
     );
 }
 

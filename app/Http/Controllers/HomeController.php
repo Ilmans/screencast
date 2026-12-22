@@ -2,19 +2,28 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
 use App\Models\Serie;
-use Illuminate\Http\Request;
 
 class HomeController extends Controller
 {
-    //
-
     public function index()
     {
-        $series = Serie::with('topics')->whereStatus("published")->withCount('videos')
+        $series = Serie::query()
+            ->with('topics')
+            ->where('status', 'published')
+            ->withCount('videos')
             ->withSum('videos', 'seconds_time')
-            ->take(6)->get();
+            ->latest()
+            ->take(6)
+            ->get();
 
-        return inertia('Home', compact('series'));
+        $articles = Article::query()
+            ->where('published', true)
+            ->latest()
+            ->take(3)
+            ->get(['id', 'title', 'slug', 'synopsis', 'image', 'created_at']);
+
+        return inertia('Home', compact('series', 'articles'));
     }
 }

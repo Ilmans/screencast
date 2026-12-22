@@ -1,5 +1,5 @@
 import React, { Fragment, useEffect } from "react";
-import { DragDropContext, Droppable, Draggable } from "react-beautiful-dnd";
+import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
 import { Card } from "@/Components/ui/card";
 import { convertSecondsToMinutes } from "../../../../../lib/Helper";
 import { IconPencil, IconTrash } from "@tabler/icons-react";

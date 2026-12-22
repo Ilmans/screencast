@@ -1,46 +1,41 @@
-import React, { useState } from "react";
-import { Button } from "./ui/button";
 import { Link } from "@inertiajs/react";
+import { IconPlayerPlay } from "@tabler/icons-react";
 
 function Jumbotron() {
     return (
-        <section className="relative px-4 py-12 space-y-6 overflow-hidden text-center isolate bg-background md:container lg:px-48   lg:py-32 ">
-            {/* <div className="absolute inset-0 bgkeren"></div> */}
-            {/* <div className="absolute inset-0    bg-gradient-to-bl from-transparent to-70% to-primary"></div>
-            <div className="absolute inset-0  -top-6   bg-gradient-to-bl from-primary to-60% to-transparent"></div> */}
-            <div
-                className="absolute w-full mb-40 dark:-z-0 -z-10 transform-gpu blur-3xl "
-                aria-hidden="true"
-            >
-                <div
-                    className="aspect-[801/1036] w-[50.0625rem] bg-gradient-to-tr from-violet-500 to-blue-600 opacity-30"
-                    style={{
-                        clipPath:
-                            "polygon(63.1% 29.6%, 100% 17.2%, 76.7% 3.1%, 48.4% 0.1%, 44.6% 4.8%, 54.5% 25.4%, 59.8% 49.1%, 55.3% 57.9%, 44.5% 57.3%, 27.8% 48%, 35.1% 81.6%, 0% 97.8%, 39.3% 100%, 35.3% 81.5%, 97.2% 52.8%, 63.1% 29.6%)",
-                    }}
-                />
-            </div>
-            <p className="relative text-3xl font-semibold ">
-                Mari asik ngoding bersama{" "}
-                <span className="text-slate-400">CodingAsik</span>
-            </p>
-
-            <p className="relative text-sm lg:text-lg">
-                Belajar pemrograman lebih mudah dan asik dengan mengedepankan
-                studi kasus dan dengan stack stack terbaru yang di butuhkan oleh
-                industri.
-            </p>
-            <div className="relative space-x-4">
-                <Link href="/topics">
-                    <Button variant={"outline"} size="lg">
-                        Jelajahi Video
-                    </Button>
-                </Link>
-                <Link href="/articles">
-                    <Button variant={"secondary"} size="lg">
-                        Baca Artikel
-                    </Button>
-                </Link>
+        <section className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-[1600px] items-center justify-center overflow-hidden px-4 py-16 text-center sm:px-6 lg:px-8">
+            <div className="w-full max-w-5xl">
+                <div className="relative mx-auto mb-4 flex min-h-40 items-end justify-center sm:min-h-64">
+                    <span
+                        aria-hidden="true"
+                        className="hero-wordmark pointer-events-none absolute inset-0 flex items-center justify-center whitespace-nowrap font-sans text-[clamp(3.75rem,17vw,15rem)] font-semibold leading-none tracking-[-0.09em]"
+                    >
+                        CODING
+                    </span>
+                    <h1 className="relative z-10 max-w-4xl text-4xl font-semibold leading-[1.02] tracking-[-0.055em] text-foreground sm:text-5xl md:text-6xl lg:text-7xl">
+                        Belajar web development
+                        <span className="block">lewat praktik.</span>
+                    </h1>
+                </div>
+                <p className="mx-auto max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+                    Ikuti seri video berbasis studi kasus, pelajari alur
+                    pengerjaannya, lalu perdalam topik lewat artikel.
+                </p>
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                    <Link
+                        href="/topics"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    >
+                        Jelajahi seri
+                        <IconPlayerPlay aria-hidden="true" size={16} />
+                    </Link>
+                    <Link
+                        href="/articles"
+                        className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-5 text-sm font-medium text-foreground transition-colors hover:border-primary/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        Baca artikel
+                    </Link>
+                </div>
             </div>
         </section>
     );

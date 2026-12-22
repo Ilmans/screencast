@@ -1,192 +1,212 @@
 import Logo from "@/Components/Logo";
-import React, { useState } from "react";
-import ThemeProvider from "../Components/ThemeProvider";
-import MobileNavButton from "@/Components/Layout/MobileNavButton";
-import NavLink from "@/Components/NavLink";
-import { Toaster } from "@/Components/ui/toaster";
-import { Link } from "@inertiajs/react";
+import ThemeProvider from "@/Components/ThemeProvider";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogTitle,
+} from "@/Components/ui/dialog";
+import { Link, router, usePage } from "@inertiajs/react";
+import {
+    IconMenu2,
+    IconSearch,
+    IconUserCircle,
+    IconX,
+} from "@tabler/icons-react";
+import { useEffect, useState } from "react";
+
+const navigation = [
+    { label: "Seri", href: "/topics" },
+    { label: "Artikel", href: "/articles" },
+    { label: "Premium", href: "/pricing" },
+];
 
 function Header() {
+    const { props, url } = usePage();
+    const user = props.auth?.user;
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [searchOpen, setSearchOpen] = useState(false);
+    const [searchValue, setSearchValue] = useState("");
+    const currentPath = url.split("?")[0];
+
+    useEffect(() => {
+        setMenuOpen(false);
+    }, [currentPath]);
+
+    useEffect(() => {
+        function handleShortcut(event) {
+            if (
+                (event.metaKey || event.ctrlKey) &&
+                event.key.toLowerCase() === "k"
+            ) {
+                event.preventDefault();
+                setSearchOpen(true);
+            }
+        }
+
+        window.addEventListener("keydown", handleShortcut);
+        return () => window.removeEventListener("keydown", handleShortcut);
+    }, []);
+
+    function searchSeries(event) {
+        event.preventDefault();
+        const search = searchValue.trim();
+
+        if (!search) {
+            return;
+        }
+
+        setSearchOpen(false);
+        router.get("/topics", { search });
+    }
+
+    function isActive(href) {
+        return href === "/"
+            ? currentPath === "/"
+            : currentPath === href || currentPath.startsWith(`${href}/`);
+    }
+
+    function linkClass(href) {
+        return `whitespace-nowrap py-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            isActive(href)
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground"
+        }`;
+    }
+
     return (
-        <nav className="relative border-foreground/10 py-2 bg-background sticky top-0 max-w-screen-2xl transition duration-500 ease-in-out  border-y mx-auto z-30 sm:px-6 lg:px-8 md:block">
-            <div className="flex items-center justify-between">
-                <div className="flex h-14 shrink-0 items-center">
+        <header className="sticky top-0 z-40 border-b border-border/70 bg-background/95 backdrop-blur">
+            <nav
+                aria-label="Navigasi utama"
+                className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-3 px-4 font-sans sm:gap-5 sm:px-6 lg:px-8"
+            >
+                <div className="flex min-w-0 items-center">
+                    <Logo className="shrink-0 text-[21px] font-semibold tracking-[-0.04em]" />
+                    <span
+                        aria-hidden="true"
+                        className="mx-5 hidden h-5 w-px bg-border md:block"
+                    />
+                    <div className="hidden items-center gap-6 md:flex">
+                        {navigation.map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className={linkClass(item.href)}
+                                aria-current={
+                                    isActive(item.href) ? "page" : undefined
+                                }
+                            >
+                                {item.label}
+                            </Link>
+                        ))}
+                    </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                    <button
+                        type="button"
+                        aria-label="Cari seri"
+                        onClick={() => setSearchOpen(true)}
+                        className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-border px-2.5 text-[13px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                        <IconSearch aria-hidden="true" size={16} />
+                        <span className="hidden md:inline">Search...</span>
+                        <kbd className="hidden rounded border border-border px-1.5 py-0.5 font-sans text-[10px] leading-none text-muted-foreground sm:inline">
+                            ⌘ K
+                        </kbd>
+                    </button>
+                    <ThemeProvider />
                     <Link
-                        data-state="closed"
-                        className="focus:outline-none focus:ring-0"
-                        href="/"
+                        href={user ? route("dashboard") : route("login")}
+                        aria-label={user ? "Buka dashboard" : "Masuk ke akun"}
+                        title={user ? "Dashboard" : "Masuk"}
+                        className="inline-flex size-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                        <div className="text-foreground font-semibold text-2xl tracking-tighter">
-                            CodingAsik_
-                        </div>
-                        <span className="sr-only">CodingAsik_</span>
+                        <IconUserCircle aria-hidden="true" size={18} />
                     </Link>
-                </div>
-                <div className="flex items-center  ">
-                    <ul className="md:flex hidden items-center gap-x-2">
-                        <li>
-                            <Link
-                                className="text-muted-foreground hover:text-secondary-foreground block px-3 py-1 text-[0.9rem] font-medium rounded-full tracking-tight transition relative"
-                                href="/"
-                            >
-                                Home
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                className="text-muted-foreground hover:text-secondary-foreground block px-3 py-1 text-[0.9rem] font-medium rounded-full tracking-tight transition relative"
-                                href={route("topics")}
-                            >
-                                Topik
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                className="text-muted-foreground hover:text-secondary-foreground block px-3 py-1 text-[0.9rem] font-medium rounded-full tracking-tight transition relative"
-                                href={route("articles")}
-                            >
-                                Artikel
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                className="text-muted-foreground hover:text-secondary-foreground block px-3 py-1 text-[0.9rem] font-medium rounded-full tracking-tight transition relative"
-                                href={"/pricing"}
-                            >
-                                Premium
-                            </Link>
-                        </li>
-                    </ul>
-                    <div className="flex items-center  gap-4">
-                        {/* <div className="hidden lg:block">
-                    <InputWithIcon
-
-                        placeholder="Cari video.."
-                        icon={<SearchIcon />}
-                    />
-                </div> */}
-                        <ThemeProvider />
-                        <MobileNavButton />
-                    </div>
-                    {/* <div
-                        data-orientation="vertical"
-                        role="none"
-                        className="shrink-0 w-[1px] ml-6 mr-4 h-8 bg-zinc-500/20"
-                    />
-                    <div className="mr-4 flex items-center gap-x-2">
-                        <button
-                            className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 hover:bg-accent hover:text-accent-foreground size-9 rounded-full [&_svg]:size-5 [&_svg]:text-muted-foreground [&_svg]:hover:text-foreground"
-                            type="button"
-                            data-state="closed"
-                        >
-                            <span className="sr-only">Pencarian cepat...</span>
-                            <span>
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width={24}
-                                    height={24}
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        stroke="currentColor"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="1.5"
-                                        d="m20.25 20.25-4.123-4.123m0 0A7.25 7.25 0 1 0 5.873 5.873a7.25 7.25 0 0 0 10.253 10.253Z"
-                                    />
-                                </svg>
-                            </span>
-                        </button>
-                        <div className="relative">
-                            <button className="inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 hover:text-accent-foreground size-9 [&_svg]:text-muted-foreground [&_svg]:transition [&_svg]:duration-200 hover:bg-transparent [&_svg]:hover:text-foreground">
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width={24}
-                                    height={24}
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    className="dark:block hidden size-5"
-                                >
-                                    <path
-                                        fill="currentColor"
-                                        d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10q0-.102-.002-.204a.75.75 0 0 0-1.183-.597 5.75 5.75 0 0 1-8.014-8.014.75.75 0 0 0-.597-1.183z"
-                                    />
-                                </svg>
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width={24}
-                                    height={24}
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    className="dark:hidden block size-5"
-                                >
-                                    <path
-                                        stroke="currentColor"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="1.5"
-                                        d="M21.248 11.811a6.5 6.5 0 0 1-9.06-9.06 9.25 9.25 0 1 0 9.06 9.06"
-                                    />
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                    <a
-                        className="inline-flex items-center justify-center whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-md px-4"
-                        href="https://parsinta.com/login"
+                    <button
+                        type="button"
+                        className="inline-flex size-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+                        aria-label={menuOpen ? "Tutup menu" : "Buka menu"}
+                        aria-expanded={menuOpen}
+                        aria-controls="mobile-navigation"
+                        onClick={() => setMenuOpen((open) => !open)}
                     >
-                        Login
-                    </a> */}
+                        {menuOpen ? (
+                            <IconX aria-hidden="true" size={20} />
+                        ) : (
+                            <IconMenu2 aria-hidden="true" size={20} />
+                        )}
+                    </button>
                 </div>
-            </div>
-        </nav>
-    );
-    return (
-        <nav className="flex items-center justify-between pt-4 pb-2 border-b lg:container border-border/60 ">
-            <Logo />
-            <div className="items-center hidden lg:flex">
-                <Toaster />
-                <NavLink
-                    active={route().current("home")}
-                    key={"home"}
-                    href={"/"}
+            </nav>
+            {menuOpen && (
+                <div
+                    id="mobile-navigation"
+                    className="border-t border-border/70 bg-background px-4 py-3 md:hidden"
                 >
-                    {" "}
-                    Home{" "}
-                </NavLink>
-                <NavLink
-                    active={
-                        route().current("topics") ||
-                        route().current("topic.show")
-                    }
-                    key={"topik"}
-                    href={"/topics"}
+                    <div className="mx-auto flex max-w-7xl flex-col gap-1">
+                        {navigation.map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className={linkClass(item.href)}
+                                aria-current={
+                                    isActive(item.href) ? "page" : undefined
+                                }
+                            >
+                                {item.label}
+                            </Link>
+                        ))}
+                    </div>
+                </div>
+            )}
+            <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
+                <DialogContent
+                    setOpen={setSearchOpen}
+                    className="top-[20%] max-w-xl translate-y-0 gap-0 border-border bg-background p-0 sm:rounded-lg"
                 >
-                    {" "}
-                    Topik{" "}
-                </NavLink>
-                <NavLink
-                    active={route().current("articles")}
-                    key={"articles"}
-                    href={"/articles"}
-                >
-                    {" "}
-                    Articles{" "}
-                </NavLink>
-            </div>
-            <div className="flex items-center gap-2">
-                {/* <div className="hidden lg:block">
-                    <InputWithIcon
-
-                        placeholder="Cari video.."
-                        icon={<SearchIcon />}
-                    />
-                </div> */}
-                <ThemeProvider />
-                <MobileNavButton />
-            </div>
-        </nav>
+                    <div className="border-b border-border p-5">
+                        <DialogTitle className="text-base font-medium">
+                            Cari seri pembelajaran
+                        </DialogTitle>
+                        <DialogDescription className="mt-1">
+                            Temukan seri berdasarkan judul atau topik.
+                        </DialogDescription>
+                    </div>
+                    <form
+                        onSubmit={searchSeries}
+                        className="flex items-center gap-3 p-4"
+                    >
+                        <IconSearch
+                            aria-hidden="true"
+                            size={18}
+                            className="shrink-0 text-muted-foreground"
+                        />
+                        <input
+                            autoFocus
+                            type="search"
+                            value={searchValue}
+                            onChange={(event) =>
+                                setSearchValue(event.target.value)
+                            }
+                            placeholder="Cari seri..."
+                            aria-label="Cari seri pembelajaran"
+                            className="h-10 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                        />
+                        <button
+                            type="submit"
+                            className="rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+                        >
+                            Cari
+                        </button>
+                    </form>
+                    <div className="border-t border-border px-5 py-3 text-xs text-muted-foreground">
+                        Tekan Enter untuk mencari
+                    </div>
+                </DialogContent>
+            </Dialog>
+        </header>
     );
 }
 

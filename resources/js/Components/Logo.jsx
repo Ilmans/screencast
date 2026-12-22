@@ -1,22 +1,18 @@
 import { Link } from "@inertiajs/react";
 import React from "react";
 
-function Logo({}) {
+function Logo({ className = "" }) {
     return (
-        <>
-            <Link href="/" className="hidden -mt-2 -ml-4 dark:block ">
-                <img src="/images/logo.png" alt="" />
-            </Link>
-
-            <Link href="/" className="dark:hidden">
-                <img
-                    width={150}
-                    height={150}
-                    src="/images/logoDark.png"
-                    alt=""
-                />
-            </Link>
-        </>
+        <Link
+            href="/"
+            aria-label="CodingAsik, halaman utama"
+            className={`inline-flex items-center text-lg font-semibold tracking-tight text-foreground ${className}`}
+        >
+            CodingAsik
+            <span className="ml-1 text-primary" aria-hidden="true">
+                .
+            </span>
+        </Link>
     );
 }
 

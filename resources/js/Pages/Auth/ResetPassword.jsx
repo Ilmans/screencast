@@ -31,7 +31,7 @@ export default function ResetPassword({ token, email }) {
         <Fragment>
             <Head title="Reset Password" />
             <div className="flex items-center justify-center w-full lg:p-12 ">
-                <div className="w-full p-8 shadow-lg lg:w-2/3 bg-primary dark:shadow-slate-700">
+                <div className="w-full p-8 shadow-lg lg:w-2/3 bg-card dark:shadow-slate-700">
                     <form onSubmit={submit}>
                         <div>
                             <Label htmlFor="email" value="Email" />

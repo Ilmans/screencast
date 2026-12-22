@@ -25,190 +25,190 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // \App\Models\User::factory(10)->create();
+        \App\Models\User::factory(10)->create();
 
-        // \App\Models\User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
+        \App\Models\User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+        ]);
 
-        // $this->call([
-        //     PackagePricesSeeder::class,
-        //     WebsiteSeeder::class,
-        // ]);
+        $this->call([
+            PackagePricesSeeder::class,
+            WebsiteSeeder::class,
+        ]);
 
-        // User::create([
-        //     'name' => 'Mpedia',
-        //     'username' => 'mpedia',
-        //     'email' => 'admin@gmail.com',
-        //     'password' => bcrypt('12345678'),
-        //     'is_admin' => true,
+        User::create([
+            'name' => 'Mpedia',
+            'username' => 'mpedia',
+            'email' => 'admin@gmail.com',
+            'password' => bcrypt('12345678'),
+            'is_admin' => true,
 
 
-        // ]);
+        ]);
 
         $topic = [
-            // "HTML" => [
-            //     "HTML Fundamental",
-            //     "HTML5: Advanced Techniques",
-            //     "Creating Interactive Web Pages with HTML",
-            //     "HTML Email Design and Development",
-            //     "Building Responsive Websites with HTML and CSS",
-            //     "Semantic HTML",
-            //     "Accessibility in HTML",
-            //     "Best Practices for HTML Development",
-            // ],
-            // "CSS" => [
-            //     "CSS Fundamental",
-            //     "CSS3: Styling Modern Websites",
-            //     "Advanced CSS Layouts and Effects",
-            //     "Responsive Design with CSS Frameworks",
-            //     "SASS/SCSS: Mastering CSS Preprocessing",
-            //     "Flexbox and Grid Layouts",
-            //     "Animation and Transitions in CSS",
-            //     "Cross-Browser Compatibility with CSS",
-            // ],
-            // "JavaScript" => [
-            //     "JavaScript Fundamental",
-            //     "Modern JavaScript ES6+",
-            //     "DOM Manipulation and Events",
-            //     "Async Programming with Promises and Async/Await",
-            //     "Building Web Applications with React",
-            //     "Building Web Applications with Vue.js",
-            //     "JavaScript Design Patterns",
-            //     "Testing JavaScript Applications",
-            // ],
-            // "PHP" => [
-            //     "PHP Fundamental",
-            //     "Object-Oriented PHP",
-            //     "Creating RESTful APIs with PHP",
-            //     "Building Web Applications with Laravel",
-            //     "PHP Security Best Practices",
-            //     "Database Interactions with PHP",
-            //     "Working with Composer in PHP",
-            //     "Unit Testing in PHP",
-            // ],
-            // "Python" => [
-            //     "Python Fundamental",
-            //     "Data Analysis with Python",
-            //     "Building Web Applications with Django",
-            //     "Web Scraping with Python",
-            //     "Python for Machine Learning",
-            //     "Python GUI Development",
-            //     "Python Websockets",
-            //     "Python Concurrency and Parallelism",
-            // ],
-            // "Ruby" => [
-            //     "Ruby Fundamental",
-            //     "Ruby on Rails: Building Web Applications",
-            //     "Testing Rails Applications with RSpec",
-            //     "Ruby Gems: Creating and Publishing",
-            //     "Ruby Metaprogramming",
-            //     "Background Processing in Rails",
-            //     "API Development with Rails",
-            //     "Securing Ruby on Rails Applications",
-            // ],
-            // "Java" => [
-            //     "Java Fundamental",
-            //     "Object-Oriented Programming in Java",
-            //     "Java GUI Development",
-            //     "Java Servlets and JSP",
-            //     "Java Spring Framework",
-            //     "Android App Development with Java",
-            //     "Java Performance Optimization",
-            //     "Java Multithreading and Concurrency",
-            // ],
+            "HTML" => [
+                "HTML Fundamental",
+                "HTML5: Advanced Techniques",
+                "Creating Interactive Web Pages with HTML",
+                "HTML Email Design and Development",
+                "Building Responsive Websites with HTML and CSS",
+                "Semantic HTML",
+                "Accessibility in HTML",
+                "Best Practices for HTML Development",
+            ],
+            "CSS" => [
+                "CSS Fundamental",
+                "CSS3: Styling Modern Websites",
+                "Advanced CSS Layouts and Effects",
+                "Responsive Design with CSS Frameworks",
+                "SASS/SCSS: Mastering CSS Preprocessing",
+                "Flexbox and Grid Layouts",
+                "Animation and Transitions in CSS",
+                "Cross-Browser Compatibility with CSS",
+            ],
+            "JavaScript" => [
+                "JavaScript Fundamental",
+                "Modern JavaScript ES6+",
+                "DOM Manipulation and Events",
+                "Async Programming with Promises and Async/Await",
+                "Building Web Applications with React",
+                "Building Web Applications with Vue.js",
+                "JavaScript Design Patterns",
+                "Testing JavaScript Applications",
+            ],
+            "PHP" => [
+                "PHP Fundamental",
+                "Object-Oriented PHP",
+                "Creating RESTful APIs with PHP",
+                "Building Web Applications with Laravel",
+                "PHP Security Best Practices",
+                "Database Interactions with PHP",
+                "Working with Composer in PHP",
+                "Unit Testing in PHP",
+            ],
+            "Python" => [
+                "Python Fundamental",
+                "Data Analysis with Python",
+                "Building Web Applications with Django",
+                "Web Scraping with Python",
+                "Python for Machine Learning",
+                "Python GUI Development",
+                "Python Websockets",
+                "Python Concurrency and Parallelism",
+            ],
+            "Ruby" => [
+                "Ruby Fundamental",
+                "Ruby on Rails: Building Web Applications",
+                "Testing Rails Applications with RSpec",
+                "Ruby Gems: Creating and Publishing",
+                "Ruby Metaprogramming",
+                "Background Processing in Rails",
+                "API Development with Rails",
+                "Securing Ruby on Rails Applications",
+            ],
+            "Java" => [
+                "Java Fundamental",
+                "Object-Oriented Programming in Java",
+                "Java GUI Development",
+                "Java Servlets and JSP",
+                "Java Spring Framework",
+                "Android App Development with Java",
+                "Java Performance Optimization",
+                "Java Multithreading and Concurrency",
+            ],
 
-            // "Go" => [
-            //     "Go Fundamental",
-            //     "Web Development with Go",
-            //     "Building RESTful APIs with Go",
-            //     "Concurrency Patterns in Go",
-            //     "Working with Go Modules",
-            //     "Go Testing and Benchmarking",
-            //     "Go Microservices",
-            //     "Advanced Go Topics",
-            // ],
-            // "Swift" => [
-            //     "Swift Fundamental",
-            //     "iOS App Development with Swift",
-            //     "macOS App Development with Swift",
-            //     "SwiftUI Framework",
-            //     "Swift Performance Optimization",
-            //     "Swift Design Patterns",
-            //     "Cross-Platform Development with Swift",
-            //     "Swift Package Development",
-            // ],
-            // "Rust" => [
-            //     "Rust Fundamental",
-            //     "Web Development with Rust",
-            //     "Systems Programming with Rust",
-            //     "Concurrency and Parallelism in Rust",
-            //     "Building Command-Line Tools with Rust",
-            //     "Game Development with Rust",
-            //     "Rust GUI Development",
-            //     "Rust Testing and Benchmarking",
-            // ],
-            // "Kotlin" => [
-            //     "Kotlin Fundamental",
-            //     "Android App Development with Kotlin",
-            //     "Kotlin Coroutines",
-            //     "Kotlin Multiplatform Development",
-            //     "Kotlin DSL Development",
-            //     "Kotlin Spring Framework",
-            //     "Kotlin Testing and Debugging",
-            //     "Kotlin Performance Optimization",
-            // ],
-            // "Scala" => [
-            //     "Scala Fundamental",
-            //     "Functional Programming with Scala",
-            //     "Scala Web Development",
-            //     "Concurrency and Parallelism in Scala",
-            //     "Building Microservices with Scala",
-            //     "Scala Akka Framework",
-            //     "Scala Play Framework",
-            //     "Scala Reactive Programming",
-            // ],
-            // "Dart" => [
-            //     "Dart Fundamental",
-            //     "Flutter App Development with Dart",
-            //     "Web Development with Dart",
-            //     "Dart Packages and Dependencies",
-            //     "State Management in Flutter",
-            //     "Unit Testing in Dart",
-            //     "Dart Performance Optimization",
-            //     "Cross-Platform Development with Dart",
-            // ],
-            // "TypeScript" => [
-            //     "TypeScript Fundamental",
-            //     "Building Web Applications with TypeScript",
-            //     "Node.js Development with TypeScript",
-            //     "React Development with TypeScript",
-            //     "Angular Development with TypeScript",
-            //     "Vue.js Development with TypeScript",
-            //     "TypeScript Design Patterns",
-            //     "TypeScript Testing and Debugging",
-            // ],
-            // "Shell Scripting" => [
-            //     "Shell Scripting Basics",
-            //     "Bash Scripting",
-            //     "Shell Scripting for Automation",
-            //     "Linux System Administration",
-            //     "Shell Scripting for DevOps",
-            //     "Advanced Shell Scripting Techniques",
-            //     "Shell Scripting Best Practices",
-            //     "Debugging Shell Scripts",
-            // ],
-            // "Assembly Language" => [
-            //     "Assembly Language Basics",
-            //     "x86 Assembly Language",
-            //     "ARM Assembly Language",
-            //     "Assembly Language for Embedded Systems",
-            //     "Assembly Language Optimization",
-            //     "Writing Device Drivers in Assembly",
-            //     "Low-Level System Programming",
-            //     "Assembly Language Debugging",
-            // ],
+            "Go" => [
+                "Go Fundamental",
+                "Web Development with Go",
+                "Building RESTful APIs with Go",
+                "Concurrency Patterns in Go",
+                "Working with Go Modules",
+                "Go Testing and Benchmarking",
+                "Go Microservices",
+                "Advanced Go Topics",
+            ],
+            "Swift" => [
+                "Swift Fundamental",
+                "iOS App Development with Swift",
+                "macOS App Development with Swift",
+                "SwiftUI Framework",
+                "Swift Performance Optimization",
+                "Swift Design Patterns",
+                "Cross-Platform Development with Swift",
+                "Swift Package Development",
+            ],
+            "Rust" => [
+                "Rust Fundamental",
+                "Web Development with Rust",
+                "Systems Programming with Rust",
+                "Concurrency and Parallelism in Rust",
+                "Building Command-Line Tools with Rust",
+                "Game Development with Rust",
+                "Rust GUI Development",
+                "Rust Testing and Benchmarking",
+            ],
+            "Kotlin" => [
+                "Kotlin Fundamental",
+                "Android App Development with Kotlin",
+                "Kotlin Coroutines",
+                "Kotlin Multiplatform Development",
+                "Kotlin DSL Development",
+                "Kotlin Spring Framework",
+                "Kotlin Testing and Debugging",
+                "Kotlin Performance Optimization",
+            ],
+            "Scala" => [
+                "Scala Fundamental",
+                "Functional Programming with Scala",
+                "Scala Web Development",
+                "Concurrency and Parallelism in Scala",
+                "Building Microservices with Scala",
+                "Scala Akka Framework",
+                "Scala Play Framework",
+                "Scala Reactive Programming",
+            ],
+            "Dart" => [
+                "Dart Fundamental",
+                "Flutter App Development with Dart",
+                "Web Development with Dart",
+                "Dart Packages and Dependencies",
+                "State Management in Flutter",
+                "Unit Testing in Dart",
+                "Dart Performance Optimization",
+                "Cross-Platform Development with Dart",
+            ],
+            "TypeScript" => [
+                "TypeScript Fundamental",
+                "Building Web Applications with TypeScript",
+                "Node.js Development with TypeScript",
+                "React Development with TypeScript",
+                "Angular Development with TypeScript",
+                "Vue.js Development with TypeScript",
+                "TypeScript Design Patterns",
+                "TypeScript Testing and Debugging",
+            ],
+            "Shell Scripting" => [
+                "Shell Scripting Basics",
+                "Bash Scripting",
+                "Shell Scripting for Automation",
+                "Linux System Administration",
+                "Shell Scripting for DevOps",
+                "Advanced Shell Scripting Techniques",
+                "Shell Scripting Best Practices",
+                "Debugging Shell Scripts",
+            ],
+            "Assembly Language" => [
+                "Assembly Language Basics",
+                "x86 Assembly Language",
+                "ARM Assembly Language",
+                "Assembly Language for Embedded Systems",
+                "Assembly Language Optimization",
+                "Writing Device Drivers in Assembly",
+                "Low-Level System Programming",
+                "Assembly Language Debugging",
+            ],
 
             //article
             'Tips & Tutorial' => [],
@@ -242,7 +242,7 @@ class DatabaseSeeder extends Seeder
                 'type' => count($value) > 0 ? "serie" : "article",
                 'slug' => Str::slug($top),
                 'description' => "Belajar $top menjadi lebih asik , terstruktur dan mudah di pahami",
-                'image' => "https://via.placeholder.com/100x100/$color/ffffff?text=$top"
+                'image' => "https://placehold.co/100x100/$color/ffffff?text=$top"
             ]);
             if (count($value) === 0) continue;
             foreach ($value as $serie) {
@@ -306,12 +306,13 @@ class DatabaseSeeder extends Seeder
         // Make a request to search for playlists using the YouTube Data API
         // Make a request to search for playlists using the YouTube Data API
         $response = Http::get('https://www.googleapis.com/youtube/v3/search', [
-            'key' => 'AIzaSyDbBjcZHg0nVhSzBy9hYcjfWuIoBsw5a9I',
+            'key' => 'AIzaSyA3v2mtnh2FGd7QPkSB2PLSqUzODN7TN9w',
             'part' => 'snippet',
             'q' => $searchQuery,
             'type' => 'playlist',
             'maxResults' => 1, // Limit to 1 result for simplicity
         ]);
+
 
 
         // Check if the request was successful
@@ -334,7 +335,7 @@ class DatabaseSeeder extends Seeder
 
         // Make a request to fetch the videos from the playlist using the YouTube Data API
         $videosResponse = Http::get('https://www.googleapis.com/youtube/v3/playlistItems', [
-            'key' => 'AIzaSyDbBjcZHg0nVhSzBy9hYcjfWuIoBsw5a9I',
+            'key' => 'AIzaSyA3v2mtnh2FGd7QPkSB2PLSqUzODN7TN9w',
             'part' => 'snippet,contentDetails', // Include contentDetails to get video duration
             'playlistId' => $playlistId,
             'maxResults' => 50, // Maximum number of videos to fetch
