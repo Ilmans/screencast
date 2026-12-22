@@ -7,25 +7,21 @@ const filterOptions = [
         value: "newest",
     },
     {
-        name: "Terlama",
-        value: "oldest",
-    },
-    // most videos
-    {
         name: "Terbanyak Video",
         value: "most_videos",
     },
-    // least videos
-    {
-        name: "Tersedikit Video",
-        value: "least_videos",
-    },
-    //most time
     {
         name: "Durasi Terlama",
         value: "most_time",
     },
-    //least time
+    {
+        name: "Terlama",
+        value: "oldest",
+    },
+    {
+        name: "Tersedikit Video",
+        value: "least_videos",
+    },
     {
         name: "Durasi Terpendek",
         value: "least_time",
@@ -35,19 +31,21 @@ const filterOptions = [
 function FilterSeries() {
     return (
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+            <div className="order-1 w-full sm:order-2 sm:w-64">
+                <Searching
+                    placeholder="Cari judul seri..."
+                    inputClassName="h-10 rounded-lg border-border/70 bg-background/70 pl-10 text-foreground placeholder:text-muted-foreground/80"
+                    preserveScroll
+                />
+            </div>
             <SelectFiltering
                 name="sort"
                 label="Urutkan"
                 filterOptions={filterOptions}
                 disabledDefault={true}
-                preserveScroll={true}
+                triggerClassName="h-10 rounded-lg border-border/70 bg-background/70 sm:w-40"
+                preserveScroll
             />
-            <div className="w-full sm:w-64">
-                <Searching
-                    placeholder="Cari judul seri..."
-                    preserveScroll={true}
-                />
-            </div>
         </div>
     );
 }

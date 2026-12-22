@@ -29,7 +29,7 @@ class ArticleController extends Controller
     {
 
         $popularArticles = $this->articleService->onlyPublished()->getPopularArticle();
-        $articles = Inertia::lazy(function () use ($request) {
+        $articles = Inertia::optional(function () use ($request) {
             return $this->articleService->onlyPublished()->useFilter($request)->getAllArticles();
         });
 

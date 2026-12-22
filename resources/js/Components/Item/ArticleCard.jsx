@@ -1,74 +1,121 @@
-import React from "react";
+import { cn } from "@/lib/utils";
+import { IconFileText } from "@tabler/icons-react";
 
-function ArticleCard({ popular = false, children, ...props }) {
-    const className = popular
-        ? "flex flex-col justify-between  p-4 bg-primary/50 border shadow-sm rounded-lg dark:shadow-blue-900 shadow-blue-100 border-border/60 hover:bg-muted dark:hover:bg-secondary/50 duration-200"
-        : "flex gap-x-2 border-secondary border  hover:border-transparent  duration-200  p-4 rounded-lg gap-x-4 ";
-    return <div className={className}>{children}</div>;
-}
+function ArticleCard({ popular = false, children, className, ...props }) {
+    const variantClassName = popular
+        ? "flex h-full flex-col gap-5 rounded-2xl border border-border/70 bg-card/40 p-5 transition-colors hover:border-primary/40 hover:bg-card/80"
+        : "flex flex-col gap-4 rounded-2xl border border-border/70 bg-card/30 p-4 transition-colors hover:border-primary/40 hover:bg-card/70 sm:flex-row";
 
-function ArticleImage({ image }) {
     return (
-        <div className="object-cover w-1/3 rounded-lg bg-primary/50">
-            <img className="w-full h-full rounded-lg " 
-           src={`${image.includes('https') ? image : `/images/articles/${image}`}`}
-             alt="" />
+        <div
+            className={cn("group", variantClassName, className)}
+            {...props}
+        >
+            {children}
         </div>
     );
 }
 
-function ArticleTopics({ topics }) {
+function ArticleImage({ image, alt = "", className }) {
+    const source =
+        typeof image === "string" && image.length > 0
+            ? image.startsWith("http")
+                ? image
+                : `/images/articles/${image}`
+            : null;
+
     return (
-        <p className="flex text-sm font-medium text-foreground gap-x-2">
+        <div
+            className={cn(
+                "relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:w-40 sm:aspect-[4/3]",
+                className
+            )}
+        >
+            {source ? (
+                <img
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    src={source}
+                    alt={alt}
+                    loading="lazy"
+                />
+            ) : (
+                <div
+                    aria-hidden="true"
+                    className="article-artwork relative flex h-full w-full items-center justify-center overflow-hidden text-primary/80"
+                >
+                    <IconFileText size={28} stroke={1.4} />
+                </div>
+            )}
+        </div>
+    );
+}
+
+function ArticleTopics({ topics = [] }) {
+    if (topics.length === 0) {
+        return null;
+    }
+
+    return (
+        <div className="flex flex-wrap gap-2">
             {topics.map((topic) => (
-                <a
+                <span
                     key={topic.id}
-                    href="#"
-                    className="text-blue-400 hover:underline"
+                    className="rounded-full border border-border/80 px-2.5 py-1 text-xs text-muted-foreground"
                 >
                     {topic.name}
-                </a>
+                </span>
             ))}
-        </p>
+        </div>
     );
 }
 
 function TitleDescSection({ title, desc }) {
     return (
-        <a href="#" className="block mt-2">
-            <p className="text-xl font-semibold text-accent-foreground">
+        <div className="space-y-2">
+            <h3 className="line-clamp-2 text-base font-semibold leading-6 text-foreground transition-colors group-hover:text-primary sm:text-lg">
                 {title}
-            </p>
-            <p className="text-muted-foreground line-clamp-3">{desc}</p>
-        </a>
+            </h3>
+            {desc && (
+                <p className="line-clamp-3 text-sm leading-6 text-muted-foreground">
+                    {desc}
+                </p>
+            )}
+        </div>
     );
 }
 
 function AuthorSection({ author, date }) {
+    const name = author?.name;
+    const initials = name
+        ?.split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0))
+        .join("")
+        .toUpperCase();
+
     return (
-        <div className="flex items-center mt-6">
-            <div className="flex-shrink-0">
-                <a href="#">
-                    <span className="sr-only">{author.name}</span>
-                    <img
-                        className="w-8 h-8 rounded-full"
-                        // dummy image
-                        src={`https://ui-avatars.com/api/?name=${author.name}`}
-                        alt=""
-                    />
-                </a>
-            </div>
-            <div className="ml-3">
-                <p className="text-sm font-medium text-foreground">
-                    <a href="#" className="hover:underline">
-                        {author.name}
-                    </a>
-                </p>
-                <div className="flex space-x-1 text-sm text-muted-foreground">
-                    <time dateTime="2020-03-16">{date}</time>
-                    <span aria-hidden="true">&middot;</span>
-                </div>
-            </div>
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            {name && (
+                <>
+                    <span
+                        aria-hidden="true"
+                        className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-medium text-foreground"
+                    >
+                        {initials}
+                    </span>
+                    <span className="font-medium text-foreground">{name}</span>
+                </>
+            )}
+            {date && (
+                <time className="ml-auto shrink-0" dateTime={date}>
+                    {date}
+                </time>
+            )}
+            {!name && !date && (
+                <span className="font-medium text-foreground">
+                    CodingAsik
+                </span>
+            )}
         </div>
     );
 }

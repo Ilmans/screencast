@@ -1,7 +1,6 @@
 import React, { Fragment } from "react";
 import VerticalNavLink from "../VerticalNavLink";
 import { cn } from "@/lib/utils";
-import { IconMenu2 } from "@tabler/icons-react";
 
 function AdminMenu({ open = false }) {
     return (
@@ -33,14 +32,18 @@ function AdminMenu({ open = false }) {
                 <VerticalNavLink
                     href="/admin/series"
                     icon="IconBrandMeta"
-                    active={route().current("admin.series.index")}
+                    active={
+                        route().current("admin.series.index") ||
+                        route().current("admin.series.create") ||
+                        route().current("admin.series.videos")
+                    }
                 >
                     Series
                 </VerticalNavLink>
                 <VerticalNavLink
                     href="/admin/articles"
                     icon="IconBook"
-                    active={route().current("admin.series.index")}
+                    active={route().current("admin.articles.index")}
                 >
                     Artikel
                 </VerticalNavLink>

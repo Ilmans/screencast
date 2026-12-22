@@ -3,7 +3,11 @@ import { router } from "@inertiajs/react";
 import { IconSearch } from "@tabler/icons-react";
 import React, { useEffect } from "react";
 
-function Searching({placeholder,preserveScroll = false}) {
+function Searching({
+    placeholder,
+    inputClassName,
+    preserveScroll = false,
+}) {
     const params = new URLSearchParams(window.location.search);
     const search = params.get("search");
     const [searchValue, setSearchValue] = React.useState(search || "");
@@ -28,8 +32,9 @@ function Searching({placeholder,preserveScroll = false}) {
         <InputWithIcon
             onChange={(e) => setSearchValue(e.target.value)}
             value={searchValue}
-            icon={<IconSearch className="w-4 h-4" />}
+            icon={<IconSearch aria-hidden="true" size={16} />}
             placeholder={placeholder}
+            className={inputClassName}
         />
     );
 }

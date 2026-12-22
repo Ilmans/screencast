@@ -3,15 +3,16 @@
 namespace Tests\Feature;
 
 use App\Models\Article;
+use App\Models\PackagePrice;
 use App\Models\Serie;
 use App\Models\Topic;
+use App\Models\User;
 use App\Models\Video;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use RuntimeException;
 use Tests\TestCase;
 
 class DatabaseSeederTest extends TestCase
@@ -21,7 +22,10 @@ class DatabaseSeederTest extends TestCase
     public function test_default_seeder_preserves_topics_and_imports_youtube_videos_repeatably(): void
     {
         config()->set('services.youtube.api_key', 'test-api-key');
+        config()->set('seeders.admin.email', 'admin@codingasik.test');
+        config()->set('seeders.admin.password', 'test-admin-password-123');
 
+        Http::preventStrayRequests();
         Http::fake(function (Request $request) {
             $path = parse_url($request->url(), PHP_URL_PATH);
             $parameters = $request->data();
@@ -49,7 +53,7 @@ class DatabaseSeederTest extends TestCase
                 $playlistId = $parameters['playlistId'];
 
                 return Http::response([
-                    'items' => collect([1, 2])->map(fn (int $number) => [
+                    'items' => collect(range(1, 10))->map(fn (int $number) => [
                         'contentDetails' => [
                             'videoId' => $this->videoId($playlistId, $number),
                         ],
@@ -80,7 +84,14 @@ class DatabaseSeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame(19, Topic::count());
+        $this->assertSame(39, Topic::count());
+        $this->assertSame(3, PackagePrice::count());
+        $this->assertDatabaseHas('package_prices', [
+            'name' => 'Standard',
+            'price' => 200000,
+            'duration_months' => 3,
+            'is_active' => true,
+        ]);
         $this->assertDatabaseHas('topics', [
             'name' => 'Assembly Language',
         ]);
@@ -88,8 +99,26 @@ class DatabaseSeederTest extends TestCase
             'name' => 'Programmming',
         ]);
         $this->assertSame(8, Article::count());
-        $this->assertSame(31, Serie::count());
-        $this->assertSame(37, Video::count());
+        $this->assertSame(1, User::query()->where('is_admin', true)->count());
+        $this->assertDatabaseHas('users', [
+            'email' => 'admin@codingasik.test',
+            'is_admin' => true,
+        ]);
+
+        foreach (Topic::query()->with('series.videos')->get() as $topic) {
+            $videoCount = $topic->series->sum(
+                fn (Serie $serie): int => $serie->videos->count()
+            );
+
+            $this->assertGreaterThanOrEqual(
+                10,
+                $videoCount,
+                "The {$topic->name} topic should have at least 10 videos."
+            );
+        }
+
+        $this->assertSame(415, Serie::count());
+        $this->assertSame(415, Video::count());
         $this->assertDatabaseHas('videos', [
             'provider' => 'youtube',
             'external_id' => 'pQN-pnXPaVg',
@@ -105,13 +134,23 @@ class DatabaseSeederTest extends TestCase
         Http::assertSent(fn (Request $request) => $request['key'] === 'test-api-key');
     }
 
-    public function test_database_seeder_requires_a_youtube_key(): void
+    public function test_default_seeder_creates_articles_and_plans_without_a_youtube_key(): void
     {
         config()->set('services.youtube.api_key', null);
-        Http::fake();
+        config()->set('seeders.admin.email', 'admin@codingasik.test');
+        config()->set('seeders.admin.password', 'test-admin-password-123');
+        Http::preventStrayRequests();
 
-        $this->expectException(RuntimeException::class);
         $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame(8, Article::count());
+        $this->assertSame(3, PackagePrice::count());
+        $this->assertDatabaseHas('package_prices', [
+            'name' => 'Basic',
+            'price' => 100000,
+            'duration_months' => 1,
+            'is_active' => true,
+        ]);
     }
 
     private function videoId(string $playlistId, int $number): string

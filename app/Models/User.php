@@ -6,9 +6,9 @@ namespace App\Models;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -49,11 +49,9 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
-
     /**
      * Get the user's subscriptions.
      */
-
     public function subscription(): HasOne
     {
         return $this->hasOne(Subscription::class)->latestOfMany();
@@ -83,7 +81,6 @@ class User extends Authenticatable
     /**
      * Get the user's invoices.
      */
-
     public function invoices()
     {
         return $this->hasMany(Invoice::class);
@@ -99,39 +96,39 @@ class User extends Authenticatable
         return $this->subscriptions()->active()->exists();
     }
 
-    public function remainsSubscriber(): string
+    public function remainsSubscriber(): ?string
     {
         $subscription = $this->subscriptions()
-            ->where('status', 'active')
-            ->where('ends_at', '>', now())
+            ->active()
             ->orderByDesc('ends_at')
             ->first();
 
-        if ($subscription) {
-            $endsat = $subscription->getRawOriginal('ends_at');
-            $diff = now()->diff(Carbon::parse($endsat));
-            $result = '';
-
-            if ($diff->y > 0) {
-                $result .= "{$diff->y}y ";
-            }
-
-            if ($diff->m > 0) {
-                $result .= "{$diff->m}m ";
-            }
-
-            if ($diff->d > 0 && ($diff->y < 1 || $diff->m < 1)) {
-                $result .= "{$diff->d}d";
-            }
-
-            if (empty($result)) {
-                $result = "0h";
-            }
-
-            return $result;
+        if ($subscription === null) {
+            return null;
         }
 
-        return "0h";
+        $remaining = now()->diff($subscription->ends_at);
+        $parts = [];
+
+        if ($remaining->y > 0) {
+            $parts[] = "{$remaining->y} tahun";
+        }
+
+        if ($remaining->m > 0) {
+            $parts[] = "{$remaining->m} bulan";
+        }
+
+        if ($remaining->d > 0) {
+            $parts[] = "{$remaining->d} hari";
+        }
+
+        if ($parts === []) {
+            $parts[] = $remaining->h > 0
+                ? "{$remaining->h} jam"
+                : 'Kurang dari 1 jam';
+        }
+
+        return implode(' ', array_slice($parts, 0, 2));
     }
 
     public function experience(): int

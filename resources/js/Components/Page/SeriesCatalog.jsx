@@ -15,11 +15,13 @@ function SeriesCatalog({ title, topics, series }) {
             />
 
             <section className="mx-auto max-w-7xl px-4 pb-5 pt-24 sm:px-6 sm:pb-6 sm:pt-24 lg:px-8">
-                <header className="max-w-3xl">
-                    <h1 className="text-2xl font-semibold leading-tight tracking-[-0.04em] text-foreground sm:text-3xl">
-                        {title}
-                    </h1>
-                </header>
+                {title && (
+                    <header className="max-w-3xl">
+                        <h1 className="text-2xl font-semibold leading-tight tracking-[-0.04em] text-foreground sm:text-3xl">
+                            {title}
+                        </h1>
+                    </header>
+                )}
 
                 <TopicSlider topics={topics} />
             </section>

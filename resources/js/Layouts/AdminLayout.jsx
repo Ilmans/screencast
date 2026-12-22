@@ -12,7 +12,7 @@ function AdminLayout({ header = true, children, needFull = false }) {
     return (
         <div className={` `}>
             {header && <Header />}
-            <div className="py-8 md:container md:grid md:grid-cols-5 md:mt-8 gap-x-4">
+            <div className="px-4 py-8 sm:px-6 lg:px-8 md:container md:grid md:grid-cols-5 md:mt-8 gap-x-4">
                 <div className="col-span-1 rounded-lg h-fit">
                     <button
                         onClick={() => setOpenMobileMenu(!openMobileMenu)}

@@ -5,7 +5,7 @@ import React, { useEffect, useRef } from "react";
 import { SearchIcon } from "../../../../lib/Icon";
 
 function FormFilterLazy({ setListArticles }) {
-    const { topic } = usePage().props;
+    const topics = usePage().props.topic?.articles ?? [];
     const params = new URLSearchParams(window.location.search);
     const searchParams = params.get("search");
     const topicParams = params.get("topic");
@@ -17,7 +17,7 @@ function FormFilterLazy({ setListArticles }) {
         router.reload({
             preserveScroll: true,
             preserveState: true,
-            data: { topic: selectedTopic, search: search },
+            data: { topic: selectedTopic, search, page: 1 },
             only: ["articles"],
             onSuccess: ({ props }) => {
                 setListArticles(props.articles);
@@ -33,29 +33,33 @@ function FormFilterLazy({ setListArticles }) {
 
         const debounce = setTimeout(() => {
             handleFilter();
-        }, 50);
+        }, 300);
         return () => {
             clearTimeout(debounce);
         };
     }, [selectedTopic, search]);
 
     return (
-        <div className="w-1/3 space-y-4 ">
-            <p className="text-lg font-semibold  ">
-                Temukan apa yang kamu cari disini
-            </p>
-            <div className="flex gap-4 flex-wrap">
-                {topic.articles.map((topic) => (
+        <div className="space-y-5 rounded-2xl border border-border/70 bg-card/35 p-5">
+            <h2 className="text-base font-semibold text-foreground">
+                Filter artikel
+            </h2>
+            <div className="flex flex-wrap gap-2">
+                {topics.map((topic) => (
                     <Button
+                        type="button"
                         onClick={() => {
-                            setSelectedTopic(topic.slug);
+                            setSelectedTopic((selected) =>
+                                selected === topic.slug ? "" : topic.slug
+                            );
                         }}
-                        className={`${
+                        aria-pressed={selectedTopic === topic.slug}
+                        className={`h-8 rounded-full px-3 text-xs ${
                             selectedTopic === topic.slug
-                                ? "bg-border dark:bg-accent/50"
-                                : "bg-accent/90"
-                        } font-semibold text-sm  hover:bg-border dark:hover:bg-accent/50`}
-                        variant="secondary"
+                                ? "border-primary/50 bg-primary/10 text-primary hover:bg-primary/15"
+                                : "border-border/80 bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground"
+                        }`}
+                        variant="outline"
                         size="sm"
                         key={topic.id}
                     >
@@ -64,12 +68,19 @@ function FormFilterLazy({ setListArticles }) {
                 ))}
             </div>
             <div className="space-y-2">
-                <p>Cari :</p>
+                <label
+                    htmlFor="article-search"
+                    className="text-sm font-medium text-foreground"
+                >
+                    Cari
+                </label>
                 <InputWithIcon
+                    id="article-search"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari artikel"
-                    icon={<SearchIcon />}
+                    icon={<SearchIcon className="size-4" />}
+                    className="h-10 rounded-lg border-border/70 bg-background/70 pl-10 text-foreground placeholder:text-muted-foreground/80"
                 />
             </div>
         </div>

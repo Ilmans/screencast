@@ -40,13 +40,22 @@ php artisan key:generate
 php artisan migrate
 ```
 
-### 5. Install Dependency Frontend
+### 5. Seed Data & Admin
+Atur `SEED_ADMIN_EMAIL` dan `SEED_ADMIN_PASSWORD` di `.env` untuk membuat akun admin. Password minimal 12 karakter. `php artisan db:seed` mengisi data kursus dasar, artikel, paket Premium, dan konfigurasi website.
+
+Untuk mengimpor 10 video YouTube per topik, tambahkan `YOUTUBE_API_KEY` ke `.env`. Tanpa API key, seeder tetap mengisi data lokal dan melewati impor video eksternal.
+
+```bash
+php artisan db:seed
+```
+
+### 6. Install Dependency Frontend
 ```bash
 npm install
 npm run dev
 ```
 
-### 6. Jalankan Server Laravel
+### 7. Jalankan Server Laravel
 ```bash
 php artisan serve
 ```

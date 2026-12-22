@@ -14,7 +14,7 @@ function SelectFiltering({
     filterOptions,
     disabledDefault = false,
     preserveScroll = false,
-    
+    triggerClassName,
 }) {
     const params = new URLSearchParams(window.location.search);
 
@@ -48,7 +48,9 @@ function SelectFiltering({
             value={selectedFilter}
             onValueChange={(value) => setSelectedFilter(value)}
         >
-            <SelectTrigger className="w-full sm:w-[180px]">
+            <SelectTrigger
+                className={`w-full sm:w-[180px] ${triggerClassName || ""}`}
+            >
                 <SelectValue placeholder={label} />
             </SelectTrigger>
             <SelectContent>

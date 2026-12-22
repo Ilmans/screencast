@@ -1,51 +1,60 @@
-import { Link, usePage } from "@inertiajs/react";
-import React, { Fragment } from "react";
+import { usePage } from "@inertiajs/react";
 import ArticleBody from "./ArticleBody";
+import { ArticleTopics } from "@/Components/Item/ArticleCard";
 
 function ArticleSection({ article }) {
-    const { user } = usePage().props.auth;
+    const user = usePage().props.auth?.user;
+
     return (
-        <Fragment>
-            <div className="flex flex-col gap-y-4">
-                <div className="flex flex-col gap-y-2">
-                    <p className="flex items-center text-lg font-medium text-foreground gap-x-2">
-                        {article.topics.map((topic) => (
-                            <a
-                                key={topic.id}
-                                href="#"
-                                className="text-blue-400 hover:underline"
-                            >
-                                {topic.name}
-                            </a>
-                        ))}
-                    </p>
-                    <h1 className="flex items-center text-3xl font-bold text-accent-foreground   gap-x-1">
+        <article className="mx-auto max-w-3xl">
+            <div className="flex flex-col gap-5">
+                <ArticleTopics topics={article.topics} />
+                <div className="space-y-4">
+                    <h1 className="text-3xl font-semibold leading-tight tracking-[-0.04em] text-foreground sm:text-5xl">
                         {article.title}
-                        {/* is preview mode */}
-                        {!article.is_published &&
+                        {!article.published &&
                             (user?.id === article.user_id ||
                                 user?.is_admin) && (
-                                <span className="px-4 py-1 text-sm bg-gray-400 rounded-lg">
+                                <span className="ml-3 inline-flex rounded-full border border-border px-2.5 py-1 align-middle text-xs font-medium text-muted-foreground">
                                     Preview Mode
                                 </span>
                             )}
                     </h1>
-                    {/* write By */}
-                    <Link className="mt-2 text-sm font-medium  ">
+                    {article.synopsis && (
+                        <p className="max-w-2xl text-base leading-7 text-muted-foreground">
+                            {article.synopsis}
+                        </p>
+                    )}
+                    <p className="text-sm text-muted-foreground">
                         Ditulis oleh{" "}
-                        <a
-                            href="#"
-                            className="hover:underline text-muted-foreground"
-                        >
-                            {article.user.name}
-                        </a>
-                    </Link>
-                </div>
-                <div className="py-4 pt-12 space-y-2 border-t border-border">
-                    <ArticleBody markdown={article.body} />
+                        <span className="font-medium text-foreground">
+                            {article.user?.name}
+                        </span>
+                        {article.created_at && (
+                            <span> · {article.created_at}</span>
+                        )}
+                    </p>
                 </div>
             </div>
-        </Fragment>
+            {article.image && (
+                <img
+                    className="mt-8 max-h-[28rem] w-full rounded-2xl border border-border/70 object-cover"
+                    src={
+                        article.image.startsWith("http")
+                            ? article.image
+                            : `/images/articles/${article.image}`
+                    }
+                    alt={article.title}
+                    loading="lazy"
+                />
+            )}
+            <div className="mt-10 border-t border-border/70 pt-8">
+                <ArticleBody
+                    markdown={article.body ?? ""}
+                    className="space-y-6 text-base leading-8 text-foreground"
+                />
+            </div>
+        </article>
     );
 }
 

@@ -10,28 +10,6 @@ use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
-    private const TOPICS = [
-        'HTML' => 'serie',
-        'CSS' => 'serie',
-        'JavaScript' => 'serie',
-        'PHP' => 'serie',
-        'Python' => 'serie',
-        'Ruby' => 'serie',
-        'Java' => 'serie',
-        'Go' => 'serie',
-        'Swift' => 'serie',
-        'Rust' => 'serie',
-        'Kotlin' => 'serie',
-        'Scala' => 'serie',
-        'Dart' => 'serie',
-        'TypeScript' => 'serie',
-        'Shell Scripting' => 'serie',
-        'Assembly Language' => 'serie',
-        'Tips & Tutorial' => 'article',
-        'Programmming' => 'article',
-        'Teknologi' => 'article',
-    ];
-
     /**
      * Curated public courses. Durations are in seconds.
      *
@@ -70,53 +48,73 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $topics = [];
-
-        foreach (self::TOPICS as $name => $type) {
-            $topics[$name] = Topic::updateOrCreate(
-                ['slug' => Str::slug($name)],
-                [
-                    'name' => $name,
-                    'type' => $type,
-                    'description' => "Belajar {$name} menjadi lebih asik, terstruktur, dan mudah dipahami.",
-                    'image' => "https://placehold.co/100x100?text=".rawurlencode($name),
-                ]
-            );
-        }
-
         foreach (self::VIDEOS as $videoData) {
             $thumbnail = "https://img.youtube.com/vi/{$videoData['video_id']}/hqdefault.jpg";
             $description = "Video pembelajaran dari {$videoData['author']}.";
-            $serie = Serie::updateOrCreate(
-                ['slug' => Str::slug($videoData['title'])],
+            $topic = Topic::updateOrCreate(
+                ['slug' => Str::slug($videoData['topic'])],
                 [
-                    'title' => $videoData['title'],
-                    'description' => $description,
-                    'image' => $thumbnail,
-                    'status' => 'published',
+                    'name' => $videoData['topic'],
+                    'description' => "Belajar {$videoData['topic']} menjadi lebih asik, terstruktur, dan mudah dipahami.",
+                    'image' => 'https://placehold.co/100x100?text='.rawurlencode($videoData['topic']),
                 ]
             );
 
-            $serie->topics()->syncWithoutDetaching([$topics[$videoData['topic']]->id]);
+            $existingVideo = Video::query()
+                ->with('serie')
+                ->where('provider', 'youtube')
+                ->where('external_id', $videoData['video_id'])
+                ->first();
 
-            Video::updateOrCreate(
-                ['unique_video_id' => $videoData['video_id']],
-                [
-                    'serie_id' => $serie->id,
-                    'title' => $videoData['title'],
-                    'unique_video_id' => $videoData['video_id'],
-                    'order_num' => 1,
-                    'seconds_time' => $videoData['seconds'],
-                    'description' => $description,
-                    'is_free' => true,
-                ]
-            );
+            if ($existingVideo !== null) {
+                $serie = $existingVideo->serie;
+            } else {
+                $serie = Serie::updateOrCreate(
+                    ['slug' => Str::slug($videoData['title'])],
+                    [
+                        'title' => $videoData['title'],
+                        'description' => $description,
+                        'image' => $thumbnail,
+                        'status' => 'published',
+                    ]
+                );
+
+                $serie->videos()->updateOrCreate(
+                    [
+                        'provider' => 'youtube',
+                        'external_id' => $videoData['video_id'],
+                    ],
+                    [
+                        'title' => $videoData['title'],
+                        'provider' => 'youtube',
+                        'external_id' => $videoData['video_id'],
+                        'position' => 1,
+                        'duration_seconds' => $videoData['seconds'],
+                        'access_level' => 'free',
+                        'status' => 'published',
+                        'description' => $description,
+                    ]
+                );
+            }
+
+            $serie->topics()->syncWithoutDetaching([$topic->id]);
         }
 
         $this->call([
             PackagePricesSeeder::class,
             WebsiteSeeder::class,
             ArticleSeeder::class,
+            AdminUserSeeder::class,
         ]);
+
+        $youtubeApiKey = config('services.youtube.api_key');
+
+        if (is_string($youtubeApiKey) && trim($youtubeApiKey) !== '') {
+            $this->call(VideoCatalogSeeder::class);
+        } else {
+            $this->command?->warn(
+                'Skipping the YouTube video catalog. Set YOUTUBE_API_KEY to import 10 videos per topic.'
+            );
+        }
     }
 }

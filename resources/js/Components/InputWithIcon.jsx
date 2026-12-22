@@ -1,4 +1,5 @@
 import React from "react";
+import { cn } from "@/lib/utils";
 
 function InputWithIcon({
     type = "text",
@@ -6,6 +7,7 @@ function InputWithIcon({
     id = "",
     name = "",
     icon,
+    className,
     ...props
 }) {
     return (
@@ -16,10 +18,12 @@ function InputWithIcon({
                 name={name}
                 placeholder={placeholder}
                 {...props}
-                className="relative w-full h-9 pl-8 pr-4 text-sm font-thin transition-all duration-200 ease-in-out rounded-md outline-none text-muted-foreground bg-accent border dark:border-none   drop-shadow-sm focus:ring-1 focus:ring-slate-600 focus:drop-shadow-sm"
+                className={cn(
+                    "relative h-9 w-full rounded-md border border-transparent bg-accent pl-8 pr-4 text-sm text-muted-foreground outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                    className
+                )}
             />
-
-            <span className="absolute w-4 h-4 transition-all duration-200 ease-in-out text-accent-foreground left-2 group-focus-within:text-slate-400">
+            <span className="pointer-events-none absolute left-3 flex size-4 items-center justify-center text-muted-foreground">
                 {icon}
             </span>
         </div>

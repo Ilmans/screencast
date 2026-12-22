@@ -5,16 +5,8 @@ import { Head } from "@inertiajs/react";
 function Show({ currentTopic, topics, series }) {
     return (
         <>
-            <Head title={`Belajar ${currentTopic.name}`} />
+            <Head title={currentTopic.name} />
             <SeriesCatalog
-                title={
-                    <>
-                        Belajar pemrograman{" "}
-                        <span className="text-primary">
-                            {currentTopic.name}
-                        </span>
-                    </>
-                }
                 topics={topics}
                 series={series}
             />

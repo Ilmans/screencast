@@ -32,7 +32,7 @@ class ArticleService extends UploadImageService
 
     public function getPopularArticle()
     {
-        return $this->article->with('topics')->with('user')->orderBy('views', 'desc')->take(3)->get();
+        return (clone $this->article)->with('topics')->with('user')->orderBy('views', 'desc')->take(3)->get();
     }
 
 
