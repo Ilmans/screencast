@@ -21,7 +21,7 @@ class SubscriptionController extends Controller
 
     public function index()
     {
-        $packages = PackagePrice::all();
+        $packages = PackagePrice::query()->where('is_active', true)->get();
         $subscriptions = $this->manageSubscriptionService
             ->search()
             ->filter()
@@ -37,7 +37,7 @@ class SubscriptionController extends Controller
     {
         $request->validate([
             'user_email' => 'required|email|exists:users,email',
-            'package_id' => 'required|exists:package_prices,id',
+            'package_id' => 'required|exists:package_prices,id,is_active,1',
         ]);
         
         try {
@@ -54,30 +54,17 @@ class SubscriptionController extends Controller
 
     public function update(Request $request, Subscription $subscription)
     {
-        // validation , if status true and expired is < now() then return message validation, or if status false and expired is > now() then return message validation
         $request->validate([
-            'status' => 'required|boolean',
+            'status' => 'required|in:pending,active,cancelled,expired',
             'expired' => 'required|date',
         ]);
 
-        if ($request->status && Carbon::parse($request->expired)->isPast()) {
-            //validate and custom message
+        if ($request->status === 'active' && Carbon::parse($request->expired)->isPast()) {
             return redirect()
                 ->back()
                 ->with(
                     'error',
                     'The end date must be a date after today if status is active'
-                );
-        } elseif (
-            !$request->status &&
-            Carbon::parse($request->expired)->isFuture()
-        ) {
-            //validate and custom message
-            return redirect()
-                ->back()
-                ->with(
-                    'error',
-                    'The end date must be a date before today if status is inactive'
                 );
         }
 

@@ -4,8 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
-use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Topic extends Model
 {
@@ -15,18 +14,17 @@ class Topic extends Model
         'name',
         'slug',
         'image',
-        'type',
         'description',
     ];
 
-    public function series(): MorphToMany
+    public function series(): BelongsToMany
     {
-        return $this->morphedByMany(Serie::class, "topicable");
+        return $this->belongsToMany(Serie::class, 'series_topics', 'topic_id', 'series_id');
     }
 
-    public function articles(): MorphToMany
+    public function articles(): BelongsToMany
     {
-        return $this->morphedByMany(Article::class, "topicable");
+        return $this->belongsToMany(Article::class, 'article_topics', 'topic_id', 'article_id');
     }
 
 
@@ -36,12 +34,12 @@ class Topic extends Model
         parent::boot();
 
         static::created(function(){
-            cache()->forget('topics_series');
-            cache()->forget('topics_articles');
+            cache()->forget('topics_series_v2');
+            cache()->forget('topics_articles_v2');
         });
         static::updated(function () {
-            cache()->forget('topics_series');
-            cache()->forget('topics_articles');
+            cache()->forget('topics_series_v2');
+            cache()->forget('topics_articles_v2');
         });
     }
 }

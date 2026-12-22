@@ -39,7 +39,7 @@ Route::prefix('/admin')->middleware('auth','admin','demo')->group(function (){
     Route::post('/videos',[VideoController::class,'store'])->name('admin.videos.store');
     Route::put('/video/{video}',[VideoController::class,'update'])->name('admin.video.update');
     Route::delete('/videos/{video}',[VideoController::class,'destroy'])->name('admin.video.destroy');
-    Route::post('/swap/videos',[VideoController::class,'swapVideos'])->name('admin.videos.swap');
+    Route::post('/series/{serie}/videos/reorder',[VideoController::class,'reorder'])->name('admin.series.videos.reorder');
     //end series routes
 
     // articles routes

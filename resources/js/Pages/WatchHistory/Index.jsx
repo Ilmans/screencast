@@ -40,7 +40,10 @@ function Index({ watchHistories }) {
                         </CardHeader>
                         <CardContent>
                             <Link
-                                href={`/serie/${watchHistory.video.serie.slug}/${watchHistory.video.order_num}`}
+                                href={route("serie.watch", [
+                                    watchHistory.video.serie.slug,
+                                    watchHistory.video.id,
+                                ])}
                                 size="lg"
                                 className="rounded-full py-1 flex w-fit items-center bg-muted px-4 hover:bg-accent justify-between gap-x-2"
                             >

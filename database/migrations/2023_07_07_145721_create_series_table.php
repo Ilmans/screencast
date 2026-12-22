@@ -13,11 +13,15 @@ return new class extends Migration
     {
         Schema::create('series', function (Blueprint $table) {
             $table->id();
-            $table->string("slug");
-            $table->string("title");
-            $table->text("description");
-            $table->string("image");
+            $table->string('slug')->unique();
+            $table->string('title');
+            $table->string('teaser')->nullable();
+            $table->text('description');
+            $table->string('image');
+            $table->enum('status', ['draft', 'published'])->default('draft');
             $table->timestamps();
+
+            $table->index(['status', 'created_at']);
         });
     }
 

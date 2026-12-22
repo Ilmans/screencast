@@ -13,7 +13,7 @@ class HomeController extends Controller
             ->with('topics')
             ->where('status', 'published')
             ->withCount('videos')
-            ->withSum('videos', 'seconds_time')
+            ->withSum('videos', 'duration_seconds')
             ->latest()
             ->take(6)
             ->get();

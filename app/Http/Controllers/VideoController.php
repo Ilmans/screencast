@@ -8,28 +8,40 @@ use Illuminate\Http\Request;
 
 class VideoController extends Controller
 {
-
     public function saveWatchProgress(Request $request)
     {
-        $video = Video::find($request->video_id);
-        $secondsTime = $request->secondsTime;
+        $data = $request->validate([
+            'video_id' => ['required', 'integer', 'exists:videos,id'],
+            'position_seconds' => ['required', 'integer', 'min:0'],
+        ]);
+        $video = Video::findOrFail($data['video_id']);
 
-        // update or create
+        abort_unless(
+            $video->status === 'published'
+                && ($video->access_level === 'free'
+                    || $request->user()->is_admin
+                    || $request->user()->isHaveActiveSubscription()),
+            403
+        );
+        abort_if($data['position_seconds'] > $video->duration_seconds, 422);
+
         WatchHistory::updateOrCreate(
             [
-                'user_id' => auth()->id(),
+                'user_id' => $request->user()->id,
                 'video_id' => $video->id,
             ],
             [
-                'watch_duration' => $secondsTime,
+                'position_seconds' => $data['position_seconds'],
                 'last_watched_at' => now(),
+                'completed_at' => $data['position_seconds'] >= $video->duration_seconds
+                    ? now()
+                    : null,
             ]
         );
 
         return response()->json([
             'message' => 'success',
-            'video' => $video,
-            'secondsTime' => $secondsTime,
+            'position_seconds' => $data['position_seconds'],
         ]);
     }
 }

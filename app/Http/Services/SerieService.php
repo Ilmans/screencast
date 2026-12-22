@@ -31,9 +31,14 @@ class SerieService extends SerieManagementService
     {
         return $this->series->where('id', $serieId)
             ->with(['topics' => function ($q) {
-                return $q->select('name');
-            }])->with('videos')->withCount('videos')
-            ->withSum('videos', 'seconds_time')->first();
+                return $q->select('id', 'name', 'slug');
+            }])
+            ->with(['videos' => fn ($query) => $query
+                ->where('status', 'published')
+                ->orderBy('position')])
+            ->withCount(['videos' => fn ($query) => $query->where('status', 'published')])
+            ->withSum(['videos' => fn ($query) => $query->where('status', 'published')], 'duration_seconds')
+            ->first();
     }
 
     public function byTopic(Topic $topic)
@@ -63,10 +68,10 @@ class SerieService extends SerieManagementService
                 $this->series->withCount('videos')->orderBy('videos_count');
                 break;
             case 'most_time':
-                $this->series->withSum('videos', 'seconds_time')->orderByDesc('videos_sum_seconds_time');
+                $this->series->withSum('videos', 'duration_seconds')->orderByDesc('videos_sum_duration_seconds');
                 break;
             case 'least_time':
-                $this->series->withSum('videos', 'seconds_time')->orderBy('videos_sum_seconds_time');
+                $this->series->withSum('videos', 'duration_seconds')->orderBy('videos_sum_duration_seconds');
                 break;
             default:
                 $this->series->latest();
@@ -88,24 +93,10 @@ class SerieService extends SerieManagementService
 
     public function getSeries()
     {
-        return $this->series->with('topics')->withCount('videos')
-            ->withSum('videos', 'seconds_time')->paginate(9);
-    }
-
-
-    /**
-     * Is saved watch later
-     */
-
-    public function isSavedWatchLater($serie): bool
-    {
-       
-        if (!auth()->check()) {
-            return false;
-        }
-        $user = request()->user();
-
-
-        return $user->watchLaters()->where('serie_id', $serie->id)->exists();
+        return $this->series
+            ->with('topics')
+            ->withCount(['videos' => fn ($query) => $query->where('status', 'published')])
+            ->withSum(['videos' => fn ($query) => $query->where('status', 'published')], 'duration_seconds')
+            ->paginate(9);
     }
 }

@@ -20,7 +20,7 @@ function Player({ video }) {
             axios
                 .post("/save-watch-progress", {
                     video_id: video.id,
-                    secondsTime: time,
+                    position_seconds: Math.floor(time),
                 })
                 .catch((error) => {
                     console.error("Could not save video progress.", error);
@@ -61,7 +61,7 @@ function Player({ video }) {
                         controls
                         height="100%"
                         width="100%"
-                        src={`https://www.youtube.com/watch?v=${video.unique_video_id}`}
+                        src={`https://www.youtube.com/watch?v=${video.external_id}`}
                         playing={play}
                     />
                 </div>

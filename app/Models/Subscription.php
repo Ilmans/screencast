@@ -5,6 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 class Subscription extends Model
 {
@@ -14,8 +15,14 @@ class Subscription extends Model
     protected $fillable = [
         'user_id',
         'package_price_id',
-        'is_active',
+        'status',
+        'starts_at',
         'ends_at',
+    ];
+
+    protected $casts = [
+        'starts_at' => 'datetime',
+        'ends_at' => 'datetime',
     ];
 
     public function user()
@@ -25,6 +32,14 @@ class Subscription extends Model
     public function packagePrice()
     {
         return $this->belongsTo(PackagePrice::class);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query
+            ->where('status', 'active')
+            ->where('starts_at', '<=', now())
+            ->where('ends_at', '>', now());
     }
 
     public function getCreatedAtAttribute()

@@ -60,7 +60,7 @@ function Index({ topics }) {
                             <TableRow>
                                 <TableHead>#</TableHead>
                                 <TableHead>Nama</TableHead>
-                                <TableHead>Type</TableHead>
+                                <TableHead>Digunakan oleh</TableHead>
                                 <TableHead>Aksi</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -83,14 +83,8 @@ function Index({ topics }) {
                                     <TableCell className={`font-mono`}>
                                         {topic.name}
                                     </TableCell>
-                                    <TableCell
-                                        className={` ${
-                                            topic.type == "serie"
-                                                ? "text-green-500"
-                                                : "text-blue-500"
-                                        }`}
-                                    >
-                                        {topic.type}
+                                    <TableCell>
+                                        {topic.series_count} seri · {topic.articles_count} artikel
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex items-center justify-center gap-x-2">

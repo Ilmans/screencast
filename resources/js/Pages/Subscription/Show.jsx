@@ -27,7 +27,7 @@ function Show({ subscription }) {
                                     Paket
                                 </span>
                                 <span className="font-medium col-start-3 col-span-1 bg-accent rounded-full p-2 w-fit text-xs font-mono">
-                                    {subscription.package_price.name}
+                                    {subscription.package_price?.name ?? "Paket dihapus"}
                                 </span>
                             </li>
                             <li className="grid grid-cols-4 border-b border-t border-border py-4 items-center">
@@ -35,7 +35,7 @@ function Show({ subscription }) {
                                     Dimulai
                                 </span>
                                 <span className="font-medium col-start-3 col-span-1  text-xs font-mono">
-                                    {subscription.created_at}
+                                    {subscription.starts_at}
                                 </span>
                             </li>
                             <li className="grid grid-cols-4 border-b border-t border-border py-4 items-center">

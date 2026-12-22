@@ -10,11 +10,15 @@ class WatchHistoryController extends Controller
     public function __invoke(Request $request)
     {
 
-        $watchHistories = $request->user()->watchHistories()->with('video', function ($q) {
-            $q->select('id', 'title', 'order_num', 'serie_id')->with('serie', function ($q) {
-                $q->select('id', 'title', 'slug');
-            });
-        })->orderBy('last_watched_at', 'desc')->paginate(10);
+        $watchHistories = $request->user()
+            ->watchHistories()
+            ->with('video.serie:id,title,slug')
+            ->orderByDesc('last_watched_at')
+            ->paginate(10);
+        $watchHistories->getCollection()->each(
+            fn ($history) => $history->video?->makeHidden('external_id')
+        );
+
         return inertia('WatchHistory/Index', compact('watchHistories'));
     }
 }

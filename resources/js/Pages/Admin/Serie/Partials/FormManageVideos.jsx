@@ -18,20 +18,19 @@ function FormManageVideos({ serie, videos }) {
         const items = Array.from(orderedVideos);
         const [reorderedItem] = items.splice(result.source.index, 1);
         items.splice(result.destination.index, 0, reorderedItem);
-        setOrderedVideos(items);
-
-        let destinationOrderNum =
-            orderedVideos[result.destination.index].order_num;
-        let sourceOrderNum = orderedVideos[result.source.index].order_num;
+        const reorderedVideos = items.map((video, index) => ({
+            ...video,
+            position: index + 1,
+        }));
+        setOrderedVideos(reorderedVideos);
 
         axios
-            .post(route("admin.videos.swap"), {
-                destination_order_num: destinationOrderNum,
-                source_order_num: sourceOrderNum,
-                serie_id: serie.id,
+            .post(route("admin.series.videos.reorder", serie.id), {
+                video_ids: reorderedVideos.map((video) => video.id),
             })
             .catch((error) => {
                 console.log(error);
+                setOrderedVideos(videos);
             });
     };
 
@@ -69,8 +68,8 @@ function FormManageVideos({ serie, videos }) {
                             >
                                 {orderedVideos.map((video, index) => (
                                     <Draggable
-                                        key={video.order_num}
-                                        draggableId={video.order_num.toString()}
+                                        key={video.id}
+                                        draggableId={video.id.toString()}
                                         index={index}
                                     >
                                         {(provided) => (
@@ -87,12 +86,12 @@ function FormManageVideos({ serie, videos }) {
                                                             </span>
                                                             <span
                                                                 className={`px-1 text-xs font-mono py-1  ${
-                                                                    video.is_free
+                                                                    video.access_level === "free"
                                                                         ? "bg-green-700"
                                                                         : "bg-blue-600"
                                                                 } rounded-lg`}
                                                             >
-                                                                {video.is_free
+                                                                {video.access_level === "free"
                                                                     ? "Free"
                                                                     : "Premium"}
                                                             </span>
@@ -100,7 +99,7 @@ function FormManageVideos({ serie, videos }) {
                                                         <span className="flex items-center text-sm font-semibold gap-x-2">
                                                             <span>
                                                                 {convertSecondsToMinutes(
-                                                                    video.seconds_time
+                                                                    video.duration_seconds
                                                                 )}
                                                             </span>
                                                             <button
@@ -132,13 +131,13 @@ function FormManageVideos({ serie, videos }) {
                                                         </span>
                                                     </div>
                                                     <a
-                                                        href={`https://www.youtube.com/watch?v=${video.unique_video_id}`}
+                                                        href={`https://www.youtube.com/watch?v=${video.external_id}`}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
                                                         className="block mt-2 text-xs underline text-accent-foreground"
                                                     >
                                                         https://www.youtube.com/watch?v=
-                                                        {video.unique_video_id}
+                                                        {video.external_id}
                                                     </a>
                                                     {/* Add other card content here */}
                                                 </Card>

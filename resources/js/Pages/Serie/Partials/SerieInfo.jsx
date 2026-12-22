@@ -1,22 +1,9 @@
 import ShareSosmed from "@/Components/ShareSosmed";
-import { Link, router } from "@inertiajs/react";
-import { IconCheck, IconChevronRight } from "@tabler/icons-react";
-import React, { Fragment } from "react";
+import { Link } from "@inertiajs/react";
+import { IconChevronRight } from "@tabler/icons-react";
+import React from "react";
 
-function SerieInfo({ serie, isSavedWatchLater }) {
-    const wachLater = (serie_id) => {
-        if (isSavedWatchLater) {
-            return;
-        }
-        router.post(
-            "/watch_later",
-            { serie_id: serie_id },
-            {
-                preserveScroll: true,
-                preserveState: true,
-            }
-        );
-    };
+function SerieInfo({ serie }) {
     return (
         <div className="relative w-full overflow-hidden lg:w-1/2 md:top-10 md:sticky rounded-t-xl md:rounded-t-3xl">
             <div
@@ -44,29 +31,18 @@ function SerieInfo({ serie, isSavedWatchLater }) {
                     {serie.updated_at}
                 </p>
                 <div className="flex overflow-x-auto whitespace-nowrap gap-x-1.5">
-                    <Link
-                        className="transition duration-200 ease-in group inline-flex items-center rounded-full px-4 py-1.5 font-medium transition bg-slate-900 hover:bg-slate-700 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-800"
-                        href={`/serie/${serie.slug}/${serie.videos[0].order_num}`}
-                    >
-                        Mulai
-                        <IconChevronRight className="w-4 h-4 mt-0.5 ml-2 -mr-1 stroke-current stroke-[1.5]" />
-                    </Link>
-                    <button
-                        onClick={() => wachLater(serie.id)}
-                        className="transition duration-200 ease-in group inline-flex items-center rounded-full px-4 py-1.5 font-medium transition dark:bg-white/20 text-slate-800 dark:text-white dark:hover:bg-white/30 bg-slate-300 hover:bg-slate-200"
-                    >
-                        {isSavedWatchLater ? (
-                            <Fragment>
-                                <span>Telah Disimpan</span>
-                                <IconCheck className="w-4 h-4 mt-0.5 ml-2 -mr-1 stroke-current stroke-[1.5]" />
-                            </Fragment>
-                        ) : (
-                            <Fragment>
-                                <span>Tonton nanti</span>
-                                <IconChevronRight className="w-4 h-4 mt-0.5 ml-2 -mr-1 stroke-current stroke-[1.5]" />
-                            </Fragment>
-                        )}
-                    </button>
+                    {serie.videos.length > 0 && (
+                        <Link
+                            className="transition duration-200 ease-in group inline-flex items-center rounded-full px-4 py-1.5 font-medium bg-slate-900 hover:bg-slate-700 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-800"
+                            href={route("serie.watch", [
+                                serie.slug,
+                                serie.videos[0].id,
+                            ])}
+                        >
+                            Mulai
+                            <IconChevronRight className="w-4 h-4 mt-0.5 ml-2 -mr-1 stroke-current stroke-[1.5]" />
+                        </Link>
+                    )}
                     {/* <a
                                         className="transition duration-200 ease-in group inline-flex items-center rounded-full px-4 py-1.5 font-medium transition dark:bg-white/20 text-slate-800 dark:text-white dark:hover:bg-white/30 bg-slate-300 hover:bg-slate-200"
                                         href="/login"

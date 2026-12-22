@@ -15,14 +15,31 @@ class VideoCatalogSeeder extends Seeder
     private const MAX_VIDEOS_PER_SERIE = 100;
 
     private const PLAYLIST_SEARCHES = [
-        ['topic' => 'HTML', 'query' => 'HTML tutorial full course'],
-        ['topic' => 'CSS', 'query' => 'CSS tutorial full course'],
-        ['topic' => 'JavaScript', 'query' => 'JavaScript tutorial full course'],
-        ['topic' => 'PHP', 'query' => 'PHP Laravel tutorial full course'],
-        ['topic' => 'Python', 'query' => 'Python tutorial full course'],
-        ['topic' => 'TypeScript', 'query' => 'TypeScript tutorial full course'],
+        ['topic' => 'JavaScript', 'query' => 'JavaScript modern tutorial full course'],
+        ['topic' => 'Artificial Intelligence', 'query' => 'Artificial Intelligence practical tutorial'],
+        ['topic' => 'Laravel', 'query' => 'Laravel project based tutorial'],
+        ['topic' => 'AI Coding', 'query' => 'Vibe coding build real projects with AI'],
+        ['topic' => 'Python', 'query' => 'Python programming full course'],
+        ['topic' => 'AI Agents', 'query' => 'Build AI agents from scratch tutorial'],
+        ['topic' => 'React', 'query' => 'React JS project tutorial'],
+        ['topic' => 'Claude Code', 'query' => 'Claude Code real world coding workflow'],
+        ['topic' => 'Docker', 'query' => 'Docker practical tutorial for developers'],
+        ['topic' => 'Machine Learning', 'query' => 'Machine learning beginner practical projects'],
+        ['topic' => 'Next.js', 'query' => 'Next.js full stack project tutorial'],
+        ['topic' => 'Prompt Engineering', 'query' => 'Advanced prompt engineering techniques'],
+        ['topic' => 'Node.js', 'query' => 'Node.js backend API development tutorial'],
+        ['topic' => 'RAG & LLM', 'query' => 'Build RAG application with LLM tutorial'],
+        ['topic' => 'TypeScript', 'query' => 'TypeScript practical development tutorial'],
+        ['topic' => 'AI Automation', 'query' => 'AI automation workflow with n8n tutorial'],
+        ['topic' => 'SQL', 'query' => 'SQL database design practical tutorial'],
+        ['topic' => 'GitHub Copilot', 'query' => 'GitHub Copilot AI coding tips and projects'],
+        ['topic' => 'Cyber Security', 'query' => 'Cyber security for developers tutorial'],
+        ['topic' => 'MCP', 'query' => 'Model Context Protocol MCP practical tutorial'],
+        ['topic' => 'PHP', 'query' => 'PHP modern web development tutorial'],
+        ['topic' => 'AI Chatbot', 'query' => 'Build intelligent AI chatbot tutorial'],
+        ['topic' => 'System Design', 'query' => 'System design for backend developers'],
+        ['topic' => 'AI Image Generation', 'query' => 'Generative AI image generation tutorial'],
     ];
-
     public function run(): void
     {
         $apiKey = config('services.youtube.api_key');
@@ -58,7 +75,6 @@ class VideoCatalogSeeder extends Seeder
                 ['slug' => Str::slug($search['topic'])],
                 [
                     'name' => $search['topic'],
-                    'type' => 'serie',
                     'description' => "Video pembelajaran {$search['topic']}.",
                 ]
             );
@@ -78,19 +94,22 @@ class VideoCatalogSeeder extends Seeder
 
             foreach ($videos as $index => $video) {
                 $serie->videos()->updateOrCreate(
-                    ['unique_video_id' => $video['id']],
+                    ['provider' => 'youtube', 'external_id' => $video['id']],
                     [
                         'title' => $video['title'],
                         'description' => $video['description'],
-                        'order_num' => $index + 1,
-                        'seconds_time' => $video['duration'],
-                        'is_free' => $index < 3,
+                        'provider' => 'youtube',
+                        'external_id' => $video['id'],
+                        'position' => $index + 1,
+                        'duration_seconds' => $video['duration'],
+                        'access_level' => $index < 3 ? 'free' : 'premium',
+                        'status' => 'published',
                     ]
                 );
             }
 
             $this->command?->info(
-                "Imported {$serie->title}: ".count($videos).' real videos.'
+                "Imported {$serie->title}: " . count($videos) . ' real videos.'
             );
         }
     }
@@ -149,8 +168,8 @@ class VideoCatalogSeeder extends Seeder
             $page = $this->youtubeGet('playlistItems', $parameters, $apiKey);
             $items = data_get($page, 'items', []);
             $videoIds = collect($items)
-                ->map(fn (array $item) => data_get($item, 'contentDetails.videoId'))
-                ->filter(fn ($id) => is_string($id) && $id !== '')
+                ->map(fn(array $item) => data_get($item, 'contentDetails.videoId'))
+                ->filter(fn($id) => is_string($id) && $id !== '')
                 ->unique()
                 ->values();
 

@@ -5,7 +5,7 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Serie extends Model
 {
@@ -21,12 +21,12 @@ class Serie extends Model
 
     public function videos()
     {
-        return $this->hasMany(Video::class);
+        return $this->hasMany(Video::class, 'series_id')->orderBy('position');
     }
 
-    public function topics() : MorphToMany
+    public function topics(): BelongsToMany
     {
-        return $this->morphToMany(Topic::class, "topicable");
+        return $this->belongsToMany(Topic::class, 'series_topics', 'series_id', 'topic_id');
     }
 
     public function getUpdatedAtAttribute($value)

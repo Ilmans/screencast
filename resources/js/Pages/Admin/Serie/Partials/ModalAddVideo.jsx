@@ -24,11 +24,11 @@ import React from "react";
 
 function ModalAddVideo({ serie, openModal, setOpenModal }) {
     const { data, setData, processing, errors, post } = useForm({
-        serie_id: serie.id,
+        series_id: serie.id,
         title: "",
         description: "",
-        unique_video_id: "",
-        is_free: false,
+        external_id: "",
+        access_level: "premium",
     });
 
     const onChange = (e) => {
@@ -63,32 +63,32 @@ function ModalAddVideo({ serie, openModal, setOpenModal }) {
                     <div className="space-y-1">
                         <Label className="text-sm">Youtube Video ID</Label>
                         <Input
-                            value={data.unique_video_id}
+                            value={data.external_id}
                             onChange={onChange}
                             type="text"
-                            name="unique_video_id"
-                            id="unique_video_id"
+                            name="external_id"
+                            id="external_id"
                             className="w-full"
                         />
-                        <InputError errors={errors} fieldName={"unique_video_id"} />
+                        <InputError errors={errors} fieldName={"external_id"} />
                     </div>
                     <div className="space-y-1">
                         <Label className="text-sm">Jenis Video</Label>
                         <Select
                             onValueChange={(value) => {
-                                setData({ ...data, is_free: value === "free" });
+                                setData({ ...data, access_level: value });
                             }}
-                            defaultValue={data.is_free ? "free" : "premium"}
+                            defaultValue={data.access_level}
                         >
                             <SelectTrigger>
-                                {data.is_free ? "Free" : "Premium"}
+                                {data.access_level === "free" ? "Free" : "Premium"}
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="free">Free</SelectItem>
                                 <SelectItem value="premium">Premium</SelectItem>
                             </SelectContent>
                         </Select>
-                        <InputError errors={errors} fieldName={"is_free"} />
+                        <InputError errors={errors} fieldName={"access_level"} />
                     </div>
                     
                     <div className="space-y-1 ">

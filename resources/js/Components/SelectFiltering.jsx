@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import {
     Select,
     SelectContent,
@@ -48,7 +48,7 @@ function SelectFiltering({
             value={selectedFilter}
             onValueChange={(value) => setSelectedFilter(value)}
         >
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder={label} />
             </SelectTrigger>
             <SelectContent>

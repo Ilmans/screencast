@@ -13,10 +13,13 @@ return new class extends Migration
     {
         Schema::create('package_prices', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->integer('price');
-            $table->integer('duration_months');
+            $table->string('name')->unique();
+            $table->unsignedBigInteger('price');
+            $table->char('currency', 3)->default('IDR');
+            $table->unsignedSmallInteger('duration_months');
             $table->text('description')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
         });
     }
 

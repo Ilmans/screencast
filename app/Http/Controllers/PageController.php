@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class PageController extends Controller
 {
@@ -20,20 +21,19 @@ class PageController extends Controller
     }
 
     public function store (Request $request) {
-        $request->validate([
-            'title' => 'string|min:5|max:30',
-            'content' => 'string|min:50|'
+        $request->merge([
+            'slug' => Str::slug($request->input('title', '')),
         ]);
 
-        try {
-            //code...
-            $request->merge(['slug' => \Str::slug($request->title)]);
-            Page::create($request->all());
-            return back()->with('success',"Page created successfully");
-        } catch (\Throwable $th) {
-            return back()->with('error',"Something went wrong (i)");
-        }
+        $data = $request->validate([
+            'title' => ['required', 'string', 'min:5', 'max:30'],
+            'content' => ['required', 'string', 'min:50'],
+            'slug' => ['required', 'string', 'unique:pages,slug'],
+        ]);
 
+        Page::create($data);
+
+        return back()->with('success', 'Page created successfully');
     }
 
 

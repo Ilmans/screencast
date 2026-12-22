@@ -32,15 +32,17 @@ function SerieListMenu({ serie, setSelectedSerie, setConfirmDelete }) {
                         <span>Kelola Video</span>
                     </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
-                    <Link
-                        className="flex items-center gap-x-2"
-                        href={`/serie/${serie.slug}/watch`}
-                    >
-                        <IconEye className="w-4 h-4" />
-                        <span>Preview</span>
-                    </Link>
-                </DropdownMenuItem>
+                {serie.status === "published" && (
+                    <DropdownMenuItem>
+                        <Link
+                            className="flex items-center gap-x-2"
+                            href={route("serie.show", serie.slug)}
+                        >
+                            <IconEye className="w-4 h-4" />
+                            <span>Preview</span>
+                        </Link>
+                    </DropdownMenuItem>
+                )}
                 <DropdownMenuItem>
                     <button
                         className="flex items-center gap-x-2"

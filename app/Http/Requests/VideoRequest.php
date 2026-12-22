@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class VideoRequest extends FormRequest
 {
@@ -21,22 +22,24 @@ class VideoRequest extends FormRequest
      */
     public function rules(): array
     {
-        if ( $this->method() === 'PUT' ) {
-           
-            return [
-                'title' => 'required|string|max:255|unique:videos,title,'.$this->video->id,
-                'description' => 'required|string',
-                'unique_video_id' => 'required|string|max:255|unique:videos,unique_video_id,'.$this->video->id,
-                'is_free' => 'required|boolean',
-            ];
-        } 
+        $externalIdRule = Rule::unique('videos', 'external_id')
+            ->where('provider', 'youtube');
+        $video = $this->route('video');
+
+        if ($video) {
+            $externalIdRule->ignore($video->id);
+        }
 
         return [
-            'serie_id' => 'required|exists:series,id',
-            'title' => 'required|string|max:255|unique:videos,title',
-            'description' => 'required|string',
-            'unique_video_id' => 'required|string|max:255|unique:videos,unique_video_id',
-            'is_free' => 'required|boolean',
+            'series_id' => [
+                $video ? 'sometimes' : 'required',
+                'integer',
+                'exists:series,id',
+            ],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'external_id' => ['required', 'string', 'max:255', $externalIdRule],
+            'access_level' => ['required', 'in:free,premium'],
         ];
     }
 }

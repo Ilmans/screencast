@@ -1,6 +1,5 @@
 import React from "react";
 import VideoList from "../VideoList";
-import LockIcon from "@/Components/Icons/LockIcon";
 
 function VideoListWrapper({ serie }) {
     return (

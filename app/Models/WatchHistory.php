@@ -12,10 +12,16 @@ class WatchHistory extends Model
     protected $fillable = [
         'user_id',
         'video_id',
-        'watch_duration',
+        'position_seconds',
         'last_watched_at',
+        'completed_at',
     ];
 
+    protected $casts = [
+        'position_seconds' => 'integer',
+        'last_watched_at' => 'datetime',
+        'completed_at' => 'datetime',
+    ];
 
     public function video()
     {

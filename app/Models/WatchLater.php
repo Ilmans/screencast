@@ -11,7 +11,7 @@ class WatchLater extends Model
 
     protected $fillable = [
         'user_id',
-        'serie_id',
+        'video_id',
     ];
 
 
@@ -21,8 +21,8 @@ class WatchLater extends Model
         return \Carbon\Carbon::parse($value)->diffForHumans();
     }
 
-    public function serie()
+    public function video()
     {
-        return $this->belongsTo(Serie::class);
+        return $this->belongsTo(Video::class);
     }
 }

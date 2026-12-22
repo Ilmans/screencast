@@ -3,11 +3,11 @@
 namespace App\Http\Services;
 
 use App\Models\Serie;
-use App\Models\Subscription;
 use App\Models\Video;
 use DateInterval;
-use Google_Client;
-use Google_Service_YouTube;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 class VideoService
 {
@@ -17,61 +17,87 @@ class VideoService
     {
         return $serie
             ->videos()
-            ->orderBy('order_num')
+            ->orderBy('position')
             ->get();
     }
 
-
-
-
     public function storeVideo($request)
     {
-        $order_num = Video::where('serie_id', $request->serie_id)->max('order_num');
+        $data = $request->validated();
+        $duration = $this->validatedYoutubeVideo($data['external_id']);
 
-        $duration = $this->validatedYoutubeVideo($request->unique_video_id);
-        Video::create([
-            'title' => $request->title,
-            'description' => $request->description,
-            'unique_video_id' => $request->unique_video_id,
-            'is_free' => $request->is_free,
-            'seconds_time' => $duration,
-            'order_num' => $order_num + 1,
-            'serie_id' => $request->serie_id,
-        ]);
+        return DB::transaction(function () use ($data, $duration) {
+            $serie = Serie::query()
+                ->lockForUpdate()
+                ->findOrFail($data['series_id']);
+            $position = $serie->videos()->max('position') ?? 0;
+
+            return $serie->videos()->create([
+                'title' => $data['title'],
+                'provider' => 'youtube',
+                'external_id' => $data['external_id'],
+                'position' => $position + 1,
+                'duration_seconds' => $duration,
+                'access_level' => $data['access_level'],
+                'status' => 'published',
+                'description' => $data['description'] ?? null,
+            ]);
+        });
     }
+
     public function updateVideo($request, $video)
     {
-        $duration = $this->validatedYoutubeVideo($request->unique_video_id);
+        $data = $request->validated();
+        $duration = $this->validatedYoutubeVideo($data['external_id']);
+
         $video->update([
-            'title' => $request->title,
-            'description' => $request->description,
-            'unique_video_id' => $request->unique_video_id,
-            'is_free' => $request->is_free,
-            'seconds_time' => $duration,
+            'title' => $data['title'],
+            'provider' => 'youtube',
+            'external_id' => $data['external_id'],
+            'access_level' => $data['access_level'],
+            'duration_seconds' => $duration,
+            'description' => $data['description'] ?? null,
         ]);
     }
 
-    public function validatedYoutubeVideo($videoId)
+    public function validatedYoutubeVideo(string $videoId): int
     {
-        $client = new Google_Client();
-        $client->setDeveloperKey('AIzaSyBd37IsmFaWi-vUjbFrng5XSwDtjapZ-pk');
+        $apiKey = config('services.youtube.api_key');
 
-        $youtube = new Google_Service_YouTube($client);
-
-        $video = $youtube->videos->listVideos('snippet,contentDetails', [
-            'id' => $videoId,
-        ]);
-
-        if (count($video) === 0) {
-            throw new \Exception('Video not found');
+        if (! is_string($apiKey) || trim($apiKey) === '') {
+            throw new RuntimeException('The YouTube API key is not configured.');
         }
 
-        $duration = $video[0]['contentDetails']['duration'];
+        $response = Http::acceptJson()
+            ->timeout(15)
+            ->get('https://www.googleapis.com/youtube/v3/videos', [
+                'part' => 'contentDetails',
+                'id' => $videoId,
+                'key' => $apiKey,
+            ]);
 
-        return $this->getDurationInSeconds($duration);
+        if ($response->failed()) {
+            throw new RuntimeException(
+                "YouTube API request failed with status {$response->status()}."
+            );
+        }
+
+        $duration = data_get($response->json(), 'items.0.contentDetails.duration');
+
+        if (! is_string($duration)) {
+            throw new RuntimeException('The YouTube video was not found or has no duration.');
+        }
+
+        $seconds = $this->getDurationInSeconds($duration);
+
+        if ($seconds < 1) {
+            throw new RuntimeException('The YouTube video duration is invalid.');
+        }
+
+        return $seconds;
     }
 
-    function getDurationInSeconds($iso8601Duration)
+    private function getDurationInSeconds(string $iso8601Duration): int
     {
         $pattern = '/^P(?:T(?:([0-9]+)H)?(?:([0-9]+)M)?(?:([0-9]+)S)?)?$/';
         if (preg_match($pattern, $iso8601Duration, $matches)) {
@@ -83,6 +109,6 @@ class VideoService
             return $totalSeconds;
         }
 
-        return -1; // Atau kembalikan nilai lain untuk menandakan kesalahan jika format tidak sesuai.
+        return 0;
     }
 }

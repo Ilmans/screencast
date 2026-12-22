@@ -7,7 +7,6 @@ use App\Models\Topic;
 use App\Models\Video;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
-use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -71,12 +70,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        if (! filled(config('services.youtube.api_key'))) {
-            throw new RuntimeException(
-                'Set YOUTUBE_API_KEY in .env before running the database seeder.'
-            );
-        }
-
         $topics = [];
 
         foreach (self::TOPICS as $name => $type) {
@@ -124,7 +117,6 @@ class DatabaseSeeder extends Seeder
             PackagePricesSeeder::class,
             WebsiteSeeder::class,
             ArticleSeeder::class,
-            VideoCatalogSeeder::class,
         ]);
     }
 }

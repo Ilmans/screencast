@@ -3,16 +3,13 @@ import React from "react";
 import SerieInfo from "./Partials/SerieInfo";
 import VideoListWrapper from "./Partials/VideoListWrapper";
 
-function Show({ serie, isSavedWatchLater }) {
+function Show({ serie }) {
     return (
         <div className="relative py-8 lg:container  lg:py-20">
             <div className="grid grid-cols-12 mx-auto max-w-screen-2xl">
                 <section className="col-span-12 ">
                     <div className="relative flex flex-col items-start gap-12 md:flex-row">
-                        <SerieInfo
-                            serie={serie}
-                            isSavedWatchLater={isSavedWatchLater}
-                        />
+                        <SerieInfo serie={serie} />
                         <VideoListWrapper serie={serie} />
                     </div>
                 </section>

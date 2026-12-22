@@ -1,39 +1,43 @@
 import { Link } from "@inertiajs/react";
-import { IconPlayerPlay } from "@tabler/icons-react";
+import { IconArrowRight, IconSparkles } from "@tabler/icons-react";
 
 function Jumbotron() {
     return (
-        <section className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-[1600px] items-center justify-center overflow-hidden px-4 py-16 text-center sm:px-6 lg:px-8">
-            <div className="w-full max-w-5xl">
-                <div className="relative mx-auto mb-4 flex min-h-40 items-end justify-center sm:min-h-64">
-                    <span
-                        aria-hidden="true"
-                        className="hero-wordmark pointer-events-none absolute inset-0 flex items-center justify-center whitespace-nowrap font-sans text-[clamp(3.75rem,17vw,15rem)] font-semibold leading-none tracking-[-0.09em]"
-                    >
-                        CODING
+        <section className="mx-auto flex w-full max-w-[1600px] items-center justify-center px-4 pb-10 pt-32 text-center sm:px-6 sm:pb-12 sm:pt-36 lg:px-8">
+            <div className="w-full max-w-4xl">
+                <a
+                    href="#kelas"
+                    className="mb-5 inline-flex items-center gap-3 rounded-full border border-border/70 bg-background/50 px-2 py-1.5 pr-4 text-xs font-medium text-muted-foreground backdrop-blur transition-colors hover:border-primary/40 hover:text-foreground sm:text-sm"
+                >
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-2.5 py-1 text-primary">
+                        <IconSparkles aria-hidden="true" size={14} />
+                        What's new
                     </span>
-                    <h1 className="relative z-10 max-w-4xl text-4xl font-semibold leading-[1.02] tracking-[-0.055em] text-foreground sm:text-5xl md:text-6xl lg:text-7xl">
-                        Belajar web development
-                        <span className="block">lewat praktik.</span>
-                    </h1>
-                </div>
-                <p className="mx-auto max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-                    Ikuti seri video berbasis studi kasus, pelajari alur
-                    pengerjaannya, lalu perdalam topik lewat artikel.
+                    Jelajahi keasikan terbaru di CodingAsik
+                    <IconArrowRight aria-hidden="true" size={14} />
+                </a>
+                <h1 className="mx-auto max-w-4xl text-4xl font-semibold leading-[1.04] tracking-[-0.055em] text-foreground sm:text-5xl md:text-6xl lg:text-6xl">
+                    Ngulik Tech.
+                    <span className="block">More than just a coding..</span>
+                </h1>
+                <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+                    Belajar dari ahlinya bagaimana AI Bekerja, dan bagaimana AI
+                    dapat membantu produktivitas. The best way to learn AI is by
+                    learning from the experts.
                 </p>
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
                     <Link
-                        href="/topics"
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                        href="#kelas"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-foreground px-5 text-sm font-medium text-background transition-colors hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
-                        Jelajahi seri
-                        <IconPlayerPlay aria-hidden="true" size={16} />
+                        Mulai belajar
                     </Link>
                     <Link
                         href="/articles"
-                        className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-5 text-sm font-medium text-foreground transition-colors hover:border-primary/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-background/60 px-5 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                        Baca artikel
+                        Jelajahi materi
+                        <IconArrowRight aria-hidden="true" size={15} />
                     </Link>
                 </div>
             </div>

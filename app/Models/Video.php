@@ -9,10 +9,26 @@ class Video extends Model
 {
     use HasFactory;
 
-    protected $fillable = ["title","description","unique_video_id","is_free","order_num","serie_id","seconds_time"];
+    protected $fillable = [
+        'series_id',
+        'title',
+        'provider',
+        'external_id',
+        'position',
+        'duration_seconds',
+        'access_level',
+        'status',
+        'description',
+    ];
 
-    public function serie() {
-     return $this->belongsTo(Serie::class,"serie_id");
+    protected $casts = [
+        'position' => 'integer',
+        'duration_seconds' => 'integer',
+    ];
+
+    public function serie()
+    {
+        return $this->belongsTo(Serie::class, 'series_id');
     }
 
 

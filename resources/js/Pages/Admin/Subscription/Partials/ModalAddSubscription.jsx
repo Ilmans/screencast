@@ -12,7 +12,7 @@ function ModalAddSubscription({open,setOpen,packages}) {
   
     const {data,setData,post,processing,errors} = useForm({
         user_email : "",
-        package_id : packages[0].id.toString()
+        package_id : packages[0]?.id?.toString() ?? ""
     });
 
     const submit = (e) => {

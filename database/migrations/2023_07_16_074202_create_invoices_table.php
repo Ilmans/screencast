@@ -13,15 +13,18 @@ return new class extends Migration
     {
         Schema::create('invoices', function (Blueprint $table) {
             $table->id();
-            $table->string('invoice_number');
+            $table->string('invoice_number')->unique();
             $table->foreignId('user_id')->constrained();
-            $table->foreignId('package_price_id')->constrained();
-            $table->integer('total');
-            $table->string('status');
+            $table->foreignId('package_price_id')->constrained()->restrictOnDelete();
+            $table->string('package_name');
+            $table->unsignedBigInteger('total');
+            $table->char('currency', 3)->default('IDR');
+            $table->string('status')->default('unpaid');
             $table->timestamp('paid_at')->nullable();
             $table->timestamp('expired_at')->nullable();
 
             $table->timestamps();
+            $table->index(['user_id', 'status', 'created_at']);
         });
     }
 

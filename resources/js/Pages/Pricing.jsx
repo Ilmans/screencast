@@ -52,7 +52,8 @@ function Pricing({ prices }) {
                         <li class="flex items-center justify-between py-4 border-b border-border">
                             <small class="text-sm">Harga</small>
                             <span class="font-mono">
-                                Rp {selected?.price.toLocaleString()}
+                                {selected?.currency ?? "IDR"}{" "}
+                                {selected?.price.toLocaleString()}
                             </span>
                         </li>
                     </ul>
@@ -87,7 +88,7 @@ function Pricing({ prices }) {
                         </CardHeader>
                         <CardContent>
                             <h2 className="text-lg   font-medium">
-                                Rp {price.price}
+                                {price.currency} {price.price.toLocaleString()}
                             </h2>
                             <p className="text-sm   font-medium">
                                 Masa Aktif {price.duration_months} bulan

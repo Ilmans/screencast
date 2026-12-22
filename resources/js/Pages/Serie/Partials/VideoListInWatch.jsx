@@ -5,20 +5,25 @@ import LockIcon from "@/Components/Icons/LockIcon";
 import UnlockIcon from "@/Components/Icons/UnlockIcon";
 
 function VideoListInWatch({ serie, activeVideo }) {
-    const isUserSubscribed = usePage().props.isUserSubscribed;
+    const { isUserSubscribed } = usePage().props;
+    const { user } = usePage().props.auth;
 
     return (
         <ul aria-label="Daftar episode" className="space-y-1 px-2">
             {serie.videos.map((video, index) => {
                 const isActive = activeVideo.id === video.id;
-                const isLocked = !video.is_free && !isUserSubscribed;
+                const isLocked =
+                    !user ||
+                    (!user.is_admin &&
+                        video.access_level === "premium" &&
+                        !isUserSubscribed);
 
                 return (
                     <li key={video.id}>
                         <Link
                             href={route("serie.watch", [
                                 serie.slug,
-                                video.order_num,
+                                video.id,
                             ])}
                             aria-current={isActive ? "step" : undefined}
                             className={`group flex min-h-12 items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
@@ -40,7 +45,7 @@ function VideoListInWatch({ serie, activeVideo }) {
                                 {video.title}
                             </span>
                             <span className="flex shrink-0 items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
-                                {convertSecondsToMinutes(video.seconds_time)}
+                                {convertSecondsToMinutes(video.duration_seconds)}
                                 {isLocked ? (
                                     <LockIcon
                                         aria-hidden="true"

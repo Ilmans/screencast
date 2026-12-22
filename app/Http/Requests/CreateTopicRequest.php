@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class CreateTopicRequest extends FormRequest
 {
@@ -14,6 +16,13 @@ class CreateTopicRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'slug' => Str::slug($this->input('name', '')),
+        ]);
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -21,20 +30,18 @@ class CreateTopicRequest extends FormRequest
      */
     public function rules(): array
     {
+        $topic = $this->route('topic');
+        $slugRule = Rule::unique('topics', 'slug');
 
-        if ($this->method() === 'PUT') {
-            return [
-                'name' => 'required|string|max:255|unique:topics,name,' . $this->topic->id,
-                'image' => 'nullable|image',
-                'type' => 'required|in:serie,article',
-                'description' => 'nullable|string|max:255',
-            ];
+        if ($topic) {
+            $slugRule->ignore($topic->id);
         }
+
         return [
-            'name' => 'required|unique:topics|string|max:255',
-            'image' => 'required|image',
-            'type' => 'required|in:serie,article',
-            'description' => 'nullable|string|max:255',
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => [$slugRule],
+            'image' => [$topic ? 'nullable' : 'required', 'image'],
+            'description' => ['nullable', 'string', 'max:255'],
         ];
     }
 }

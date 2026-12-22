@@ -9,7 +9,7 @@ function InputWithIcon({
     ...props
 }) {
     return (
-        <div class="relative flex items-center">
+        <div className="relative flex items-center">
             <input
                 type={type}
                 id={id}

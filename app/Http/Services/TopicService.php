@@ -19,7 +19,6 @@ class TopicService extends UploadImageService
             'name' => $request->name,
             'slug' => $slug,
             'image' => $imageName,
-            'type' => $request->type,
             'description' => $request->description ?? ' ',
         ]);
     }
@@ -37,7 +36,6 @@ class TopicService extends UploadImageService
             'name' => $request->name,
             'slug' => $slug,
             'image' => $imageName,
-            'type' => $request->type,
             'description' => $request->description ?? ' ',
         ]);
     }
@@ -60,8 +58,8 @@ class TopicService extends UploadImageService
     public function getAllSeriesTopics(): Collection
     {
         // only get topic who has related series
-        return Cache::rememberForever('topics_series', function () {
-            return Topic::whereType('serie')->get();
+        return Cache::remember('topics_series_v2', now()->addHour(), function () {
+            return Topic::whereHas('series')->get();
         });
 
     }
@@ -70,14 +68,18 @@ class TopicService extends UploadImageService
     public function getAllArticlesTopics(): Collection
     {
         // only get topic who has related series
-        return Cache::rememberForever('topics_articles', function () {
-            return Topic::whereType('article')->get();
+        return Cache::remember('topics_articles_v2', now()->addHour(), function () {
+            return Topic::whereHas('articles')->get();
         });
     }
 
     public function getAllTopics()
     {
-        return Topic::orderBy('created_at', 'desc')->paginate(10)->withQueryString();
+        return Topic::query()
+            ->withCount(['series', 'articles'])
+            ->orderByDesc('created_at')
+            ->paginate(10)
+            ->withQueryString();
     }
 
 

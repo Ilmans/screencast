@@ -3,10 +3,9 @@ import InputImage from "@/Components/InputImage";
 import { Button } from "@/Components/ui/button";
 import { Input } from "@/Components/ui/input";
 import { Label } from "@/Components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/Components/ui/select";
 import { Textarea } from "@/Components/ui/textarea";
 import { useForm } from "@inertiajs/react";
-import React, { useState } from "react";
+import React from "react";
 
 function FormAddTopic() {
    
@@ -15,7 +14,6 @@ function FormAddTopic() {
             name: "",
             image: null,
             description: "",
-            type : "serie"
         });
 
     const onChange = (e) => {
@@ -42,21 +40,6 @@ function FormAddTopic() {
                     placeholder="Nama Topik"
                 />
                 <InputError errors={errors} fieldName="name" />
-            </div>
-            <div className="space-y-1">
-                <Label htmlFor="type">Tipe</Label>
-                <Select name="type "  onValueChange={(value) => {
-                    setData({ ...data, type: value });
-                }} defaultValue={data.type}>
-                    <SelectTrigger className="w-[180px]">
-                        <SelectValue placeholder="Pilih Tipe" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem  value="serie">Serie</SelectItem>
-                        <SelectItem value="article">Artikel</SelectItem>
-                    </SelectContent>
-                </Select>
-                <InputError errors={errors} fieldName="type" />
             </div>
            <InputImage data={data} setData={setData} errors={errors} />
             <div className="space-y-1">

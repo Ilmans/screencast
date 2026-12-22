@@ -2,45 +2,50 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Serie;
 use App\Models\WatchLater;
+use App\Models\Video;
 use Illuminate\Http\Request;
 
 class WatchLaterController extends Controller
 {
-    //
-
     public function index(Request $request): \Inertia\Response
     {
-        $series = $request->user()->watchLaters()->with('serie', function ($q) {
-            $q->select('id', 'title', 'slug')->with('videos', function ($q) {
-                $q->select('id', 'serie_id', 'order_num')->orderBy('order_num', 'asc');
-            });
-        })->paginate(9);
-        return inertia('WatchLater/Index', compact('series'));
-    }
+        $watchLater = $request->user()
+            ->watchLaters()
+            ->whereHas('video', fn ($query) => $query->where('status', 'published'))
+            ->whereHas('video.serie', fn ($query) => $query->where('status', 'published'))
+            ->with('video.serie:id,title,slug')
+            ->latest()
+            ->paginate(9);
+        $watchLater->getCollection()->each(
+            fn ($entry) => $entry->video?->makeHidden('external_id')
+        );
 
+        return inertia('WatchLater/Index', compact('watchLater'));
+    }
 
     public function store(Request $request): \Illuminate\Http\RedirectResponse
     {
-        try {
-            $serie = Serie::find($request->serie_id);
-            $request->user()->watchLaters()->create(['serie_id' => $serie->id,]);
-            return back()->with('success', 'Serie added to watch later');
-        } catch (\Throwable $th) {
-            throw $th;
-            return back()->with('error', 'Something went wrong');
-        }
+        $data = $request->validate([
+            'video_id' => ['required', 'integer', 'exists:videos,id'],
+        ]);
+
+        $video = Video::query()
+            ->whereKey($data['video_id'])
+            ->where('status', 'published')
+            ->whereHas('serie', fn ($query) => $query->where('status', 'published'))
+            ->firstOrFail();
+
+        $request->user()->watchLaters()->firstOrCreate(['video_id' => $video->id]);
+
+        return back()->with('success', 'Video added to watch later');
     }
 
-    public function destroy(WatchLater $watchLater)
+    public function destroy(Request $request, WatchLater $watchLater)
     {
-        try {
-            $watchLater->delete();
-            return back()->with('success', 'Serie removed from watch later');
-        } catch (\Throwable $th) {
-            throw $th;
-            return back()->with('error', 'Something went wrong');
-        }
+        abort_unless($watchLater->user_id === $request->user()->id, 403);
+        $watchLater->delete();
+
+        return back()->with('success', 'Video removed from watch later');
     }
 }

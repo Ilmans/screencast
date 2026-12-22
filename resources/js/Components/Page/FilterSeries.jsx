@@ -1,10 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { SearchIcon } from "../../../lib/Icon";
-import InputWithIcon from "../InputWithIcon";
-import { router } from "@inertiajs/react";
 import SelectFiltering from "../SelectFiltering";
 import Searching from "../Searching";
-
 
 const filterOptions = [
     {
@@ -36,32 +31,23 @@ const filterOptions = [
         value: "least_time",
     },
 ];
+
 function FilterSeries() {
-    // const [searchTerm, setSearchTerm] = useState(null);
-
-    // useEffect(() => {
-    //     if (searchTerm === null) return;
-
-    //     const delayDebounceFn = setTimeout(() => {
-    //         router.reload({ data: { search: searchTerm } });
-    //     }, 500);
-    //     return () => clearTimeout(delayDebounceFn);
-    // }, [searchTerm]); // Memonitor perubahan searchTerm
-
-    // const handleChange = (e) => {
-    //     setSearchTerm(e.target.value);
-    // };
     return (
-        <div className="flex items-center justify-between mb-8">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
             <SelectFiltering
                 name="sort"
-                label="Sort"
+                label="Urutkan"
                 filterOptions={filterOptions}
                 disabledDefault={true}
                 preserveScroll={true}
             />
-                    
-            <Searching placeholder={"Judul Serie"} preserveScroll={true} />
+            <div className="w-full sm:w-64">
+                <Searching
+                    placeholder="Cari judul seri..."
+                    preserveScroll={true}
+                />
+            </div>
         </div>
     );
 }

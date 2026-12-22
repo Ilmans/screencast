@@ -26,7 +26,10 @@ class InvoiceController extends Controller
     public function toggleStatus(Request $request,Invoice $invoice)
     {
         $status = $invoice->status == 'paid' ? 'unpaid' : 'paid';
-        $invoice->update(['status' => $status]);
+        $invoice->update([
+            'status' => $status,
+            'paid_at' => $status === 'paid' ? now() : null,
+        ]);
         return redirect()->back();
     }
 

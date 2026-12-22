@@ -39,9 +39,9 @@ class ManageUserService
                     $this->user->orderBy('created_at', 'asc');
                    break;
                case 'subscription':
-                    $this->user->leftJoin('subscriptions', 'subscriptions.user_id', '=', 'users.id')
-                        ->orderBy('subscriptions.ends_at', 'desc');
-                    
+                   $this->user
+                       ->withMax('subscriptions', 'ends_at')
+                       ->orderByDesc('subscriptions_max_ends_at');
                    break;
                default:
                    $this->user->latest();

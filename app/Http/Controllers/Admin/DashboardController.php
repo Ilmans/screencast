@@ -20,9 +20,9 @@ class DashboardController extends Controller
             'total_users' => User::count(),
             'total_series' => Serie::count(),
             'total_articles' => Article::count(),
-            'invoice_paid' => Invoice::whereNotNull('paid_at')->count(),
-            'invoice_unpaid' => Invoice::whereNull('paid_at')->count(),
-            'total_subscription' => Subscription::whereIsActive(true)->count(),
+            'invoice_paid' => Invoice::where('status', 'paid')->count(),
+            'invoice_unpaid' => Invoice::where('status', 'unpaid')->count(),
+            'total_subscription' => Subscription::active()->count(),
 
         ];
         return inertia('Admin/Dashboard', compact('data'));

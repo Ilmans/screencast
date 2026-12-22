@@ -68,6 +68,7 @@ function Index({ packagePrices }) {
                                 <TableHead>Harga</TableHead>
                                 <TableHead>Durasi (bulan)</TableHead>
                                 <TableHead>Deskripsi</TableHead>
+                                <TableHead>Status</TableHead>
                                 <TableHead></TableHead>
                             </TableRow>
                         </TableHeader>
@@ -81,6 +82,9 @@ function Index({ packagePrices }) {
                                     </TableCell>
                                     <TableCell>
                                         {packagePrice.description}
+                                    </TableCell>
+                                    <TableCell>
+                                        {packagePrice.is_active ? "Aktif" : "Nonaktif"}
                                     </TableCell>
                                     <TableCell>
                                         <button

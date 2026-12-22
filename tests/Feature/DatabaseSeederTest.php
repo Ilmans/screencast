@@ -7,8 +7,8 @@ use App\Models\Serie;
 use App\Models\Topic;
 use App\Models\Video;
 use Database\Seeders\DatabaseSeeder;
-use Illuminate\Http\Client\Request;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -21,7 +21,6 @@ class DatabaseSeederTest extends TestCase
     public function test_default_seeder_preserves_topics_and_imports_youtube_videos_repeatably(): void
     {
         config()->set('services.youtube.api_key', 'test-api-key');
-        Http::fake();
 
         Http::fake(function (Request $request) {
             $path = parse_url($request->url(), PHP_URL_PATH);
@@ -84,25 +83,25 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(19, Topic::count());
         $this->assertDatabaseHas('topics', [
             'name' => 'Assembly Language',
-            'type' => 'serie',
         ]);
         $this->assertDatabaseHas('topics', [
             'name' => 'Programmming',
-            'type' => 'article',
         ]);
         $this->assertSame(8, Article::count());
         $this->assertSame(31, Serie::count());
         $this->assertSame(37, Video::count());
         $this->assertDatabaseHas('videos', [
-            'unique_video_id' => 'pQN-pnXPaVg',
-            'seconds_time' => 7351,
+            'provider' => 'youtube',
+            'external_id' => 'pQN-pnXPaVg',
+            'duration_seconds' => 7351,
         ]);
         $this->assertSame(270, Video::query()
-            ->where('unique_video_id', $this->videoId(
+            ->where('provider', 'youtube')
+            ->where('external_id', $this->videoId(
                 'PL'.substr(hash('sha256', 'HTML tutorial full course'), 0, 10),
                 1
             ))
-            ->value('seconds_time'));
+            ->value('duration_seconds'));
         Http::assertSent(fn (Request $request) => $request['key'] === 'test-api-key');
     }
 

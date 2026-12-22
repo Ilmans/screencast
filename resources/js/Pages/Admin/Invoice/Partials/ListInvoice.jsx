@@ -42,8 +42,9 @@ function ListInvoice({ invoices }) {
                         <TableRow key={invoice.id}>
                             <TableCell>{invoice.invoice_number}</TableCell>
                             <TableCell>{invoice.user.email}</TableCell>
-                            <TableCell>{invoice.package_price.name}</TableCell>
+                            <TableCell>{invoice.package_name}</TableCell>
                             <TableCell>
+                                {invoice.currency}{" "}
                                 {invoice.total.toLocaleString()}
                             </TableCell>
                             <TableCell>

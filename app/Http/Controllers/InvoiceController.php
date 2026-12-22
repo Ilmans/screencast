@@ -44,18 +44,21 @@ class InvoiceController extends Controller
      */
     public function store(Request $request): \Illuminate\Http\RedirectResponse
     {
-        try {
-            $this->invoiceService->setUser(Auth::user());
-            if ($this->invoiceService->checkIsExistsUnpaidInvoice()) {
-                return back()->with('error', 'Anda masih memiliki tagihan yang belum dibayar');
-            }
-            $selectedPlan = PackagePrice::find($request->plan);
-            $invoice = $this->invoiceService->createInvoice($selectedPlan);
-            return redirect("/invoice/" . $invoice->id)->with('success', 'Invoice created successfully');
-        } catch (\Throwable $th) {
-            throw $th;
-            return back()->with('error', 'Something went wrong');
+        $data = $request->validate([
+            'plan' => ['required', 'integer', 'exists:package_prices,id'],
+        ]);
+        $this->invoiceService->setUser($request->user());
+
+        if ($this->invoiceService->checkIsExistsUnpaidInvoice()) {
+            return back()->with('error', 'Anda masih memiliki tagihan yang belum dibayar');
         }
+
+        $selectedPlan = PackagePrice::query()
+            ->where('is_active', true)
+            ->findOrFail($data['plan']);
+        $invoice = $this->invoiceService->createInvoice($selectedPlan);
+
+        return redirect()->route('invoice.show', $invoice)->with('success', 'Invoice created successfully');
     }
 
     public function destroy(Invoice $invoice)

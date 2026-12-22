@@ -1,11 +1,29 @@
 import Logo from "@/Components/Logo";
 import { Link, usePage } from "@inertiajs/react";
+import {
+    IconBrandFacebook,
+    IconBrandGithub,
+    IconBrandInstagram,
+    IconBrandLinkedin,
+    IconBrandX,
+    IconBrandYoutube,
+} from "@tabler/icons-react";
 
 const navigation = [
     { label: "Seri", href: "/topics" },
     { label: "Artikel", href: "/articles" },
     { label: "Premium", href: "/pricing" },
 ];
+
+const socialIcons = {
+    facebook: IconBrandFacebook,
+    github: IconBrandGithub,
+    instagram: IconBrandInstagram,
+    linkedin: IconBrandLinkedin,
+    twitter: IconBrandX,
+    x: IconBrandX,
+    youtube: IconBrandYoutube,
+};
 
 function Footer() {
     const website = usePage().props.website;
@@ -17,48 +35,92 @@ function Footer() {
     const socials = Object.entries(socialSettings).filter(
         ([, href]) => typeof href === "string" && href.length > 0
     );
+    const linkGroups = [
+        { title: "Jelajahi", links: navigation },
+        {
+            title: "Pembelajaran",
+            links: [
+                { label: "Riwayat tontonan", href: "/watch_histories" },
+                { label: "Tonton nanti", href: "/watch_later" },
+            ],
+        },
+        {
+            title: "Akun",
+            links: [
+                { label: "Dashboard", href: "/dashboard" },
+                { label: "Profil", href: "/profile" },
+            ],
+        },
+        {
+            title: "Informasi",
+            links: [
+                { label: "Privasi", href: "/privacy" },
+                { label: "Ketentuan", href: "/terms" },
+            ],
+        },
+    ];
 
     return (
         <footer className="border-t border-border/70 bg-background">
-            <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_.8fr_.8fr] lg:px-8">
-                <div className="max-w-sm">
-                    <Logo />
-                    <p className="mt-4 text-sm leading-6 text-muted-foreground">
-                        {website?.about ||
-                            "Belajar web development lewat seri, video, dan artikel."}
-                    </p>
-                    {socials.length > 0 && (
-                        <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
-                            {socials.map(([name, href]) => (
-                                <a
-                                    key={name}
-                                    href={href}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="text-sm text-muted-foreground transition-colors hover:text-primary"
-                                >
-                                    {name.charAt(0).toUpperCase() +
-                                        name.slice(1)}
-                                </a>
-                            ))}
-                        </div>
-                    )}
+            <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-2 gap-x-8 gap-y-12 sm:grid-cols-4 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
+                    <div className="col-span-2 max-w-sm sm:col-span-4 lg:col-span-1">
+                        <Logo />
+                        <p className="mt-4 line-clamp-4 text-sm leading-6 text-muted-foreground">
+                            {website?.about ||
+                                "Belajar web development lewat seri, video, dan artikel."}
+                        </p>
+                        {socials.length > 0 && (
+                            <div className="mt-5 flex items-center gap-2">
+                                {socials.map(([name, href]) => {
+                                    const SocialIcon =
+                                        socialIcons[name.toLowerCase()];
+
+                                    return (
+                                        <a
+                                            key={name}
+                                            href={href}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            aria-label={name}
+                                            title={name}
+                                            className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                        >
+                                            {SocialIcon ? (
+                                                <SocialIcon
+                                                    aria-hidden="true"
+                                                    size={18}
+                                                    stroke={1.7}
+                                                />
+                                            ) : (
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="text-sm font-medium"
+                                                >
+                                                    {name.charAt(0).toUpperCase()}
+                                                </span>
+                                            )}
+                                        </a>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+
+                    {linkGroups.map((group) => (
+                        <FooterLinks
+                            key={group.title}
+                            title={group.title}
+                            links={group.links}
+                        />
+                    ))}
                 </div>
 
-                <FooterLinks title="Jelajahi" links={navigation} />
-                <FooterLinks
-                    title="Informasi"
-                    links={[
-                        { label: "Privasi", href: "/privacy" },
-                        { label: "Ketentuan", href: "/terms" },
-                        { label: "Dashboard", href: "/dashboard" },
-                    ]}
-                />
-            </div>
-            <div className="border-t border-border/70">
-                <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-muted-foreground sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-                    <p>CodingAsik — belajar pemrograman lewat praktik.</p>
-                    <p>© {new Date().getFullYear()} CodingAsik</p>
+                <div className="mt-12 border-t border-border/70 pt-6 text-xs text-muted-foreground">
+                    <p>
+                        © {new Date().getFullYear()} CodingAsik. Semua hak
+                        dilindungi.
+                    </p>
                 </div>
             </div>
         </footer>
@@ -69,7 +131,7 @@ function FooterLinks({ title, links }) {
     return (
         <div>
             <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-            <ul className="mt-4 flex flex-col gap-3">
+            <ul className="mt-5 flex flex-col gap-3">
                 {links.map((link) => (
                     <li key={link.href}>
                         <Link

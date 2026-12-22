@@ -50,24 +50,22 @@ function ListSubscriptions({ subscriptions }) {
                         <TableRow key={subscription.id}>
                             <TableCell>{subscription.user.name}</TableCell>
                             <TableCell>
-                                {subscription.package_price.name}
+                                {subscription.package_price?.name ?? "Paket dihapus"}
                             </TableCell>
                             <TableCell>
                                 <span
                                     className={`${
-                                        subscription.is_active
+                                        subscription.status === "active"
                                             ? "text-green-500"
                                             : "text-red-500"
                                     }`}
                                 >
-                                    {subscription.is_active
-                                        ? "Aktif"
-                                        : "Tidak Aktif"}
+                                    {subscription.status}
                                 </span>
                             </TableCell>
                             <TableCell>{subscription.ends_at}</TableCell>
                             <TableCell>{subscription.updated_at}</TableCell>
-                            <TableCell>{subscription.created_at}</TableCell>
+                            <TableCell>{subscription.starts_at}</TableCell>
                             <TableCell>
                                 <SubscriptionListMenu
                                     subscription={subscription}

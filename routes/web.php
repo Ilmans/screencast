@@ -9,6 +9,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PricingController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\VideoController;
 use App\Http\Controllers\WatchHistoryController;
@@ -25,7 +26,7 @@ Route::get("/topic/{topic:slug}", [TopicController::class, 'show'])->name("topic
 
 // serie
 Route::get("/serie/{serie:slug}", [SerieController::class, "show"])->name("serie.show");
-Route::get("/serie/{serie:slug}/watch/{video:order_num?}", [SerieController::class, "watch"])->name("serie.watch");
+Route::get('/serie/{serie:slug}/watch/{video}', [SerieController::class, 'watch'])->name('serie.watch');
 
 
 // article
@@ -38,6 +39,7 @@ Route::delete("/article/{article:slug}", [ArticleController::class, "destroy"])-
 
 // pricing
 Route::get('/pricing', PricingController::class)->name('pricing');
+Route::get('/search', SearchController::class)->name('search');
 
 
 /// default laravel :

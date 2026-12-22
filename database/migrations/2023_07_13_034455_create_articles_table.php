@@ -22,6 +22,15 @@ return new class extends Migration
             $table->boolean("published")->default(false);
             $table->integer("views")->default(0);
             $table->timestamps();
+
+            $table->index(['published', 'created_at']);
+        });
+
+        Schema::create('article_topics', function (Blueprint $table) {
+            $table->foreignId('article_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('topic_id')->constrained()->cascadeOnDelete();
+            $table->primary(['article_id', 'topic_id']);
+            $table->index(['topic_id', 'article_id']);
         });
     }
 
@@ -30,6 +39,7 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::dropIfExists('article_topics');
         Schema::dropIfExists('articles');
     }
 };

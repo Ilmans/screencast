@@ -12,12 +12,25 @@ class PackagePrice extends Model
     protected $fillable = [
         'name',
         'price',
+        'currency',
         'duration_months',
         'description',
+        'is_active',
     ];
 
-    public $timestamps = false;
+    protected $casts = [
+        'price' => 'integer',
+        'duration_months' => 'integer',
+        'is_active' => 'boolean',
+    ];
 
+    public function subscriptions()
+    {
+        return $this->hasMany(Subscription::class);
+    }
 
-    
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class);
+    }
 }

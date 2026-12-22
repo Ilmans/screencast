@@ -6,7 +6,8 @@ use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
 
 class ManageSubscriptionService
 {
@@ -22,6 +23,7 @@ class ManageSubscriptionService
         return $this->subscriptions
             ->with('user')
             ->with('packagePrice')
+            ->latest()
             ->paginate(10)
             ->withQueryString();
     }
@@ -68,10 +70,13 @@ class ManageSubscriptionService
         if ($request->filter) {
             switch ($request->filter) {
                 case 'active':
-                    $this->subscriptions->where('is_active', true);
+                    $this->subscriptions->active();
                     break;
                 case 'expired':
-                    $this->subscriptions->where('ends_at', '<', now());
+                    $this->subscriptions->where(function (Builder $query) {
+                        $query->where('status', 'expired')
+                            ->orWhere('ends_at', '<=', now());
+                    });
                     break;
                 default:
                     break;
@@ -82,26 +87,35 @@ class ManageSubscriptionService
 
 
 
-    public function store ($request)
+    public function store($request): Subscription
     {
-        $userId = User::where('email', $request->user_email)->first()->id;
-        $isAlreadyExist = Subscription::where('user_id', $userId)->first();
-        if ($isAlreadyExist) {
-           throw new \Exception('User already has a subscription');
-        }
-        $month = PackagePrice::find($request->package_id)->duration_months;
-        
-        $subscription = Subscription::create([
-            'user_id' => $userId,
-            'package_price_id' => $request->package_id,
-            'is_active' => true,
-            'ends_at' => now()->addMonths($month),
-        ]);
+        return DB::transaction(function () use ($request): Subscription {
+            $user = User::query()
+                ->where('email', $request->user_email)
+                ->lockForUpdate()
+                ->firstOrFail();
+            $packagePrice = PackagePrice::query()
+                ->where('is_active', true)
+                ->findOrFail($request->package_id);
+            $latestEnd = $user->subscriptions()
+                ->where('status', 'active')
+                ->where('ends_at', '>', now())
+                ->max('ends_at');
+            $startsAt = $latestEnd ? Carbon::parse($latestEnd) : now();
+
+            return $user->subscriptions()->create([
+                'package_price_id' => $packagePrice->id,
+                'status' => 'active',
+                'starts_at' => $startsAt,
+                'ends_at' => $startsAt->copy()->addMonths($packagePrice->duration_months),
+            ]);
+        });
     }
-    public function update ($request, $subscription)
+
+    public function update($request, Subscription $subscription): void
     {
         $subscription->update([
-            'is_active' => $request->status,
+            'status' => $request->status,
             'ends_at' => $request->expired,
         ]);
     }

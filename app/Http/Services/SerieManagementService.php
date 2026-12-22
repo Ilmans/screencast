@@ -3,6 +3,7 @@
 namespace App\Http\Services;
 
 use App\Models\Serie;
+use Illuminate\Support\Facades\Cache;
 
 class SerieManagementService extends UploadImageService {
 
@@ -24,6 +25,7 @@ class SerieManagementService extends UploadImageService {
                 'slug' => $slug
             ]);
             $serie->topics()->sync($request->topic);
+            Cache::forget('topics_series_v2');
         }
 
 }

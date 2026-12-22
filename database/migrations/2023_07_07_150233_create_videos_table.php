@@ -13,16 +13,19 @@ return new class extends Migration
     {
         Schema::create('videos', function (Blueprint $table) {
             $table->id();
-            $table->foreignId("serie_id")->references("id")->on("series")->onDelete("cascade");
-            $table->string("title");
-            $table->string("unique_video_id");
-            $table->integer("order_num");
-            $table->integer("seconds_time");
-            $table->text("description")->nullable();
-            $table->boolean("is_free");
-
-
+            $table->foreignId('series_id')->constrained()->cascadeOnDelete();
+            $table->string('title');
+            $table->string('provider')->default('youtube');
+            $table->string('external_id');
+            $table->unsignedInteger('position');
+            $table->unsignedInteger('duration_seconds');
+            $table->enum('access_level', ['free', 'premium'])->default('premium');
+            $table->enum('status', ['draft', 'published', 'archived'])->default('published');
+            $table->text('description')->nullable();
             $table->timestamps();
+
+            $table->unique(['provider', 'external_id']);
+            $table->unique(['series_id', 'position']);
         });
     }
 

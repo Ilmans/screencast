@@ -10,16 +10,17 @@ import Player from "./Player";
 function Watch({ serie, video }) {
     const [showInMobile, setShowInMobile] = useState(false);
     const { user } = usePage().props.auth;
-    const currentEpisode = Number(video.order_num);
+    const currentEpisode = Number(video.position);
     const totalEpisodes = Number(serie.videos_count);
-    const hasPrevious = currentEpisode > 1;
-    const hasNext = currentEpisode < totalEpisodes;
+    const currentIndex = serie.videos.findIndex((item) => item.id === video.id);
+    const hasPrevious = currentIndex > 0;
+    const hasNext = currentIndex < serie.videos.length - 1;
 
-    function goToEpisode(episode) {
+    function goToEpisode(nextVideo) {
         router.get(
             route("serie.watch", {
                 serie: serie.slug,
-                video: episode,
+                video: nextVideo.id,
             }),
             {},
             { preserveScroll: true }
@@ -154,7 +155,7 @@ function Watch({ serie, video }) {
                                             disabled={!hasPrevious}
                                             onClick={() =>
                                                 hasPrevious &&
-                                                goToEpisode(currentEpisode - 1)
+                                                goToEpisode(serie.videos[currentIndex - 1])
                                             }
                                             className="inline-flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
                                         >
@@ -169,7 +170,7 @@ function Watch({ serie, video }) {
                                             disabled={!hasNext}
                                             onClick={() =>
                                                 hasNext &&
-                                                goToEpisode(currentEpisode + 1)
+                                                goToEpisode(serie.videos[currentIndex + 1])
                                             }
                                             className="inline-flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
                                         >

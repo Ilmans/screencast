@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Str;
 
 class CreateSerieRequest extends FormRequest
 {
@@ -14,6 +16,13 @@ class CreateSerieRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'slug' => Str::slug($this->input('title', '')),
+        ]);
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -23,6 +32,7 @@ class CreateSerieRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
+            'slug' => [Rule::unique('series', 'slug')],
             'description' => ['required', 'string'],
             'thumbnail' => ['required', 'image'],
             'topic' => ['required', 'array', function ($attribute, $value, $fail) {

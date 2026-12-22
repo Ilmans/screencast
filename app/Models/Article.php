@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Article extends Model
 {
@@ -31,9 +31,9 @@ class Article extends Model
     }
 
 
-    public function topics(): MorphToMany
+    public function topics(): BelongsToMany
     {
-        return $this->morphToMany(Topic::class, "topicable");
+        return $this->belongsToMany(Topic::class, 'article_topics', 'article_id', 'topic_id');
     }
 
 

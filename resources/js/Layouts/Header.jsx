@@ -1,12 +1,7 @@
 import Logo from "@/Components/Logo";
+import GlobalSearchDialog from "@/Components/GlobalSearchDialog";
 import ThemeProvider from "@/Components/ThemeProvider";
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogTitle,
-} from "@/Components/ui/dialog";
-import { Link, router, usePage } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import {
     IconMenu2,
     IconSearch,
@@ -16,6 +11,7 @@ import {
 import { useEffect, useState } from "react";
 
 const navigation = [
+    { label: "Beranda", href: "/" },
     { label: "Seri", href: "/topics" },
     { label: "Artikel", href: "/articles" },
     { label: "Premium", href: "/pricing" },
@@ -26,8 +22,11 @@ function Header() {
     const user = props.auth?.user;
     const [menuOpen, setMenuOpen] = useState(false);
     const [searchOpen, setSearchOpen] = useState(false);
-    const [searchValue, setSearchValue] = useState("");
     const currentPath = url.split("?")[0];
+    const isHome = currentPath === "/";
+    const isSeriesPage =
+        currentPath === "/topics" || currentPath.startsWith("/topic/");
+    const isOverlay = isHome || isSeriesPage;
 
     useEffect(() => {
         setMenuOpen(false);
@@ -48,22 +47,16 @@ function Header() {
         return () => window.removeEventListener("keydown", handleShortcut);
     }, []);
 
-    function searchSeries(event) {
-        event.preventDefault();
-        const search = searchValue.trim();
-
-        if (!search) {
-            return;
+    function isActive(href) {
+        if (href === "/") {
+            return currentPath === "/";
         }
 
-        setSearchOpen(false);
-        router.get("/topics", { search });
-    }
+        if (href === "/topics") {
+            return isSeriesPage;
+        }
 
-    function isActive(href) {
-        return href === "/"
-            ? currentPath === "/"
-            : currentPath === href || currentPath.startsWith(`${href}/`);
+        return currentPath === href || currentPath.startsWith(`${href}/`);
     }
 
     function linkClass(href) {
@@ -75,18 +68,30 @@ function Header() {
     }
 
     return (
-        <header className="sticky top-0 z-40 border-b border-border/70 bg-background/95 backdrop-blur">
+        <header
+            className={
+                isOverlay
+                    ? "absolute inset-x-0 top-0 z-40 bg-transparent"
+                    : "sticky top-0 z-40 border-b border-border/70 bg-background/95 backdrop-blur"
+            }
+        >
             <nav
                 aria-label="Navigasi utama"
-                className="mx-auto flex h-16 w-full max-w-[1600px] items-center justify-between gap-3 px-4 font-sans sm:gap-5 sm:px-6 lg:px-8"
+                className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-6 px-4 font-sans sm:gap-8 sm:px-6 lg:gap-12 lg:px-8"
             >
                 <div className="flex min-w-0 items-center">
                     <Logo className="shrink-0 text-[21px] font-semibold tracking-[-0.04em]" />
-                    <span
-                        aria-hidden="true"
-                        className="mx-5 hidden h-5 w-px bg-border md:block"
-                    />
-                    <div className="hidden items-center gap-6 md:flex">
+                    {!isOverlay && (
+                        <span
+                            aria-hidden="true"
+                            className="mx-5 hidden h-5 w-px bg-border md:block"
+                        />
+                    )}
+                    <div
+                        className={`hidden items-center gap-6 md:flex ${
+                            isOverlay ? "md:ml-7" : ""
+                        }`}
+                    >
                         {navigation.map((item) => (
                             <Link
                                 key={item.href}
@@ -102,12 +107,16 @@ function Header() {
                     </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+                <div className="flex shrink-0 items-center gap-2 sm:gap-3">
                     <button
                         type="button"
-                        aria-label="Cari seri"
+                        aria-label="Buka pencarian global"
                         onClick={() => setSearchOpen(true)}
-                        className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-border px-2.5 text-[13px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className={`inline-flex h-9 items-center justify-center gap-2 rounded-md px-2.5 text-[13px] text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                            isOverlay
+                                ? "border border-border/50 bg-background/30 hover:border-primary/60 hover:bg-background/70 hover:text-foreground"
+                                : "border border-border hover:border-primary/60 hover:text-foreground"
+                        }`}
                     >
                         <IconSearch aria-hidden="true" size={16} />
                         <span className="hidden md:inline">Search...</span>
@@ -120,7 +129,11 @@ function Header() {
                         href={user ? route("dashboard") : route("login")}
                         aria-label={user ? "Buka dashboard" : "Masuk ke akun"}
                         title={user ? "Dashboard" : "Masuk"}
-                        className="inline-flex size-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className={`inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                            isOverlay
+                                ? "border border-border/50 bg-background/30 hover:border-primary/60 hover:bg-background/70 hover:text-primary"
+                                : "border border-border hover:border-primary/60 hover:text-primary"
+                        }`}
                     >
                         <IconUserCircle aria-hidden="true" size={18} />
                     </Link>
@@ -161,51 +174,10 @@ function Header() {
                     </div>
                 </div>
             )}
-            <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
-                <DialogContent
-                    setOpen={setSearchOpen}
-                    className="top-[20%] max-w-xl translate-y-0 gap-0 border-border bg-background p-0 sm:rounded-lg"
-                >
-                    <div className="border-b border-border p-5">
-                        <DialogTitle className="text-base font-medium">
-                            Cari seri pembelajaran
-                        </DialogTitle>
-                        <DialogDescription className="mt-1">
-                            Temukan seri berdasarkan judul atau topik.
-                        </DialogDescription>
-                    </div>
-                    <form
-                        onSubmit={searchSeries}
-                        className="flex items-center gap-3 p-4"
-                    >
-                        <IconSearch
-                            aria-hidden="true"
-                            size={18}
-                            className="shrink-0 text-muted-foreground"
-                        />
-                        <input
-                            autoFocus
-                            type="search"
-                            value={searchValue}
-                            onChange={(event) =>
-                                setSearchValue(event.target.value)
-                            }
-                            placeholder="Cari seri..."
-                            aria-label="Cari seri pembelajaran"
-                            className="h-10 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
-                        />
-                        <button
-                            type="submit"
-                            className="rounded-md bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-                        >
-                            Cari
-                        </button>
-                    </form>
-                    <div className="border-t border-border px-5 py-3 text-xs text-muted-foreground">
-                        Tekan Enter untuk mencari
-                    </div>
-                </DialogContent>
-            </Dialog>
+            <GlobalSearchDialog
+                open={searchOpen}
+                onOpenChange={setSearchOpen}
+            />
         </header>
     );
 }

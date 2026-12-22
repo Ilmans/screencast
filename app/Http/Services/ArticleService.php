@@ -5,6 +5,7 @@ namespace  App\Http\Services;
 use App\Models\Article;
 use App\Models\Topic;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 
 class ArticleService extends UploadImageService
 {
@@ -97,6 +98,7 @@ class ArticleService extends UploadImageService
             'body' => $request->body,
         ]);
         $article->topics()->attach($topicId);
+        Cache::forget('topics_articles_v2');
     }
 
 
@@ -123,6 +125,7 @@ class ArticleService extends UploadImageService
 
         ]);
         $article->topics()->sync($selectedTopicIds);
+        Cache::forget('topics_articles_v2');
     }
 
 

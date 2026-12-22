@@ -12,7 +12,9 @@ class Invoice extends Model
     protected $fillable = [
         'invoice_number',
         'package_price_id',
+        'package_name',
         'total',
+        'currency',
         'status',
         'expired_at',
     ];

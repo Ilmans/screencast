@@ -20,8 +20,8 @@ import React from "react";
 
 function ModalEditSubscription({ subscription, open, setOpen }) {
     const { data, setData, put, processing, errors } = useForm({
-        status: subscription.is_active,
-        expired: subscription.ends_at.split(" ")[0],
+        status: subscription.status,
+        expired: String(subscription.ends_at).slice(0, 10),
     });
 
     const submit = (e) => {
@@ -45,25 +45,24 @@ function ModalEditSubscription({ subscription, open, setOpen }) {
                         <Input value={subscription.user.email} disabled />
                     </div>
                     <div className="space-y-1">
-                        <Label className="text-sm">Jenis Video</Label>
+                        <Label className="text-sm">Status</Label>
                         <Select
                             onValueChange={(value) => {
                                 setData({
                                     ...data,
-                                    status: value === "active" ? true : false,
+                                    status: value,
                                 });
                             }}
-                            defaultValue={data.status}
+                            value={data.status}
                         >
                             <SelectTrigger>
-                                {data.status ? "Aktif" : "Tidak Aktif"}
+                                {data.status}
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="active">Aktif</SelectItem>
-                                <SelectItem value="inactive">
-                                    {" "}
-                                    Tidak Aktif{" "}
-                                </SelectItem>
+                                <SelectItem value="pending">Menunggu</SelectItem>
+                                <SelectItem value="cancelled">Dibatalkan</SelectItem>
+                                <SelectItem value="expired">Kedaluwarsa</SelectItem>
                             </SelectContent>
                         </Select>
                         <InputError errors={errors} fieldName={"status"} />

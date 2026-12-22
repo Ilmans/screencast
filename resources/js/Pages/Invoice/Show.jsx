@@ -27,7 +27,7 @@ function Show({ invoice, paymentMethods }) {
                 <CardHeader>
                     <CardTitle className="flex items-center">
                         Invoice {invoice.invoice_number}
-                        {invoice.paid_at === null && (
+                        {invoice.status === "unpaid" && (
                             <button
                                 onClick={() => setOpenConfirmDelete(true)}
                                 className="ml-1 text-red-400"
@@ -37,7 +37,7 @@ function Show({ invoice, paymentMethods }) {
                         )}
                     </CardTitle>
                     <CardDescription>
-                        {invoice.paid_at === null
+                        {invoice.status === "unpaid"
                             ? `Tagihan untuk invoice ini belum dibayar, silahkan lakukan pembayaran sebelum tanggal ${invoice.expired_at}`
                             : `Invoice ini sudah dibayar pada tanggal ${invoice.paid_at}`}
                     </CardDescription>
@@ -49,7 +49,7 @@ function Show({ invoice, paymentMethods }) {
                                 Total
                             </span>
                             <strong className="block text-xl font-semibold">
-                                Rp 448.350
+                                {invoice.currency} {invoice.total.toLocaleString()}
                             </strong>
                         </div>
                         <div className="mb-6">
@@ -57,7 +57,7 @@ function Show({ invoice, paymentMethods }) {
                                 Paket
                             </span>
                             <strong className="block text-xl font-semibold">
-                                {invoice.package_price.name}
+                                {invoice.package_name}
                             </strong>
                         </div>
                         <div className="mb-6">
@@ -67,7 +67,7 @@ function Show({ invoice, paymentMethods }) {
                             <strong className="block text-xl font-semibold">
                                 <span
                                     className={`${
-                                        invoice.paid_at === null
+                                        invoice.status === "unpaid"
                                             ? "text-red-500"
                                             : "text-green-500"
                                     }`}
@@ -78,7 +78,7 @@ function Show({ invoice, paymentMethods }) {
                                 </span>
                             </strong>
                         </div>
-                        {invoice.paid_at === null && (
+                        {invoice.status === "unpaid" && (
                             <UnpaidSection
                                 paymentMethods={paymentMethods}
                                 invoice={invoice}

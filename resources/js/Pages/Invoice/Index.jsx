@@ -49,22 +49,21 @@ function Index({ invoices }) {
                                         {invoice.invoice_number}
                                     </TableCell>
                                     <TableCell>
-                                        Paket {invoice.package_price.name}
+                                        Paket {invoice.package_name}
                                     </TableCell>
                                     <TableCell className="font-mono">
-                                        Rp {invoice.total.toLocaleString()}
+                                        {invoice.currency}{" "}
+                                        {invoice.total.toLocaleString()}
                                     </TableCell>
                                     <TableCell>
                                         <span
                                             className={`${
-                                                invoice.paid_at !== null
+                                                invoice.status === "paid"
                                                     ? "bg-green-500 text-white"
                                                     : "bg-red-500 text-white"
                                             } px-2 py-1 rounded-full text-xs font-mono`}
                                         >
-                                            {invoice.paid_at !== null
-                                                ? "Paid"
-                                                : "Unpaid"}
+                                            {invoice.status}
                                         </span>
                                     </TableCell>
                                     <TableCell>{invoice.created_at}</TableCell>

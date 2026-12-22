@@ -12,7 +12,7 @@ import { Head, Link } from "@inertiajs/react";
 import { IconEye, IconTrash } from "@tabler/icons-react";
 import React, { useState } from "react";
 
-function Index({ series }) {
+function Index({ watchLater }) {
     const [openConfirmDelete, setOpenConfirmDelete] = useState(false);
     const [selectedId, setSelectedId] = useState(null);
     return (
@@ -23,7 +23,7 @@ function Index({ series }) {
                 <CardHeader>
                     <CardTitle>Tonton Nanti</CardTitle>
                     <CardDescription>
-                        Semua tontonan yang pernah kamu tonton akan tersimpan di
+                        Video yang kamu simpan untuk ditonton nanti akan muncul di sini.
                     </CardDescription>
                 </CardHeader>
             </Card>
@@ -36,19 +36,22 @@ function Index({ series }) {
             />
 
             <div className="mt-6 grid md:grid-cols-3 gap-4">
-                {series.data.map((serie) => (
-                    <Card key={serie.id} className="p-4 ">
+                {watchLater.data.map((savedVideo) => (
+                    <Card key={savedVideo.id} className="p-4 ">
                         <CardHeader>
                             <CardTitle className="text-xs   font-medium">
-                                {serie.serie.title}
+                                {savedVideo.video.title}
                             </CardTitle>
                             <CardDescription className="text-xs  ">
-                                Ditambahkan {serie.created_at}
+                                {savedVideo.video.serie.title} · Ditambahkan {savedVideo.created_at}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="flex gap-x-2">
                             <Link
-                                href={`/serie/${serie.serie.slug}/${serie.serie.videos[0].order_num}`}
+                                href={route("serie.watch", [
+                                    savedVideo.video.serie.slug,
+                                    savedVideo.video.id,
+                                ])}
                                 size="lg"
                                 className="rounded-full py-0.5 text-xs flex w-fit items-center bg-muted px-4 hover:bg-accent justify-between gap-x-2"
                             >
@@ -57,7 +60,7 @@ function Index({ series }) {
                             </Link>
                             <button
                                 onClick={() => {
-                                    setSelectedId(serie.id);
+                                    setSelectedId(savedVideo.id);
                                     setOpenConfirmDelete(true);
                                 }}
                                 size="lg"

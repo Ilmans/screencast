@@ -7,6 +7,8 @@ namespace App\Models;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -52,9 +54,14 @@ class User extends Authenticatable
      * Get the user's subscriptions.
      */
 
-    public function subscription()
+    public function subscription(): HasOne
     {
-        return $this->hasOne(Subscription::class);
+        return $this->hasOne(Subscription::class)->latestOfMany();
+    }
+
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
     }
 
     /**
@@ -87,20 +94,22 @@ class User extends Authenticatable
         return $this->hasMany(WatchHistory::class);
     }
 
-    //scope
-
-    public function scopeIsHaveActiveSubscription()
+    public function isHaveActiveSubscription(): bool
     {
-        return $this->subscription()->where('ends_at', '>', now())->whereIsActive(true)->exists();
+        return $this->subscriptions()->active()->exists();
     }
 
-    public function scopeRemainsSubscriber()
+    public function remainsSubscriber(): string
     {
-        $subscription = $this->subscription()->where('ends_at', '>', now())->first();
+        $subscription = $this->subscriptions()
+            ->where('status', 'active')
+            ->where('ends_at', '>', now())
+            ->orderByDesc('ends_at')
+            ->first();
 
         if ($subscription) {
             $endsat = $subscription->getRawOriginal('ends_at');
-            $diff = Carbon::parse($endsat)->diff(now());
+            $diff = now()->diff(Carbon::parse($endsat));
             $result = '';
 
             if ($diff->y > 0) {
@@ -125,9 +134,9 @@ class User extends Authenticatable
         return "0h";
     }
 
-    public function scopeExperience()
+    public function experience(): int
     {
-        return floor($this->watchHistories()->sum('watch_duration')  / 60);
+        return (int) floor($this->watchHistories()->sum('position_seconds') / 60);
     }
 
     public function getCreatedAtAttribute($value)

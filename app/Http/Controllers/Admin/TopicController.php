@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CreateTopicRequest;
 use App\Http\Services\TopicService;
 use App\Models\Topic;
-use Illuminate\Http\Request;
 
 class TopicController extends Controller
 {
@@ -47,7 +46,7 @@ class TopicController extends Controller
         return inertia('Admin/Topic/Edit',compact('topic'));
     }
 
-    public function update(Request $request, Topic $topic) : \Illuminate\Http\RedirectResponse
+    public function update(CreateTopicRequest $request, Topic $topic) : \Illuminate\Http\RedirectResponse
     {
        
         try {

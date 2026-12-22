@@ -24,7 +24,6 @@ class ArticleSeeder extends Seeder
                 ['slug' => Str::slug($name)],
                 [
                     'name' => $name,
-                    'type' => 'article',
                     'description' => $description,
                 ]
             );

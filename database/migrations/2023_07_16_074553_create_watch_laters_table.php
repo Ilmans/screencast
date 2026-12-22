@@ -13,10 +13,12 @@ return new class extends Migration
     {
         Schema::create('watch_laters', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->references('id')->on('users')->onDelete('cascade');;
-            $table->foreignId('serie_id')->references('id')->on('series')->onDelete('cascade');;
-            
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('video_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
+
+            $table->unique(['user_id', 'video_id']);
+            $table->index(['user_id', 'created_at']);
         });
     }
 
