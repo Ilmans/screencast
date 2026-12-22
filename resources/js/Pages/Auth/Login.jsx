@@ -17,7 +17,7 @@ export default function Login({ status, canResetPassword }) {
     return (
         <>
             <Head title="Masuk" />
-            <AuthSplitLayout title="">
+            <AuthSplitLayout title="Masuk ke CodingAsik">
                 {status && (
                     <p className="mb-5 text-sm text-primary" role="status">
                         {status}

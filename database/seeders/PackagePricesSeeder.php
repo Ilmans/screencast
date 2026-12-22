@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\PackagePrice;
 use Illuminate\Database\Seeder;
 
 class PackagePricesSeeder extends Seeder
@@ -35,7 +35,10 @@ class PackagePricesSeeder extends Seeder
         ];
 
         foreach ($packagePrices as $packagePrice) {
-            \App\Models\PackagePrice::create($packagePrice);
+            PackagePrice::updateOrCreate(
+                ['name' => $packagePrice['name']],
+                $packagePrice
+            );
         }
     }
 }

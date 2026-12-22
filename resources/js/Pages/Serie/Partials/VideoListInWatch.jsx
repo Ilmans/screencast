@@ -8,43 +8,56 @@ function VideoListInWatch({ serie, activeVideo }) {
     const isUserSubscribed = usePage().props.isUserSubscribed;
 
     return (
-        <li className="max-h-[38rem] -mx-2 overflow-y-auto pl-4 pr-5">
-            <ul role="list" className="-mx-4 space-y-1">
-                {serie.videos.map((video, i) => (
-                    <li>
+        <ul aria-label="Daftar episode" className="space-y-1 px-2">
+            {serie.videos.map((video, index) => {
+                const isActive = activeVideo.id === video.id;
+                const isLocked = !video.is_free && !isUserSubscribed;
+
+                return (
+                    <li key={video.id}>
                         <Link
-                            className={`${
-                                activeVideo.id === video.id && "bg-accent"
-                            } text-foreground hover:bg-muted  group flex justify-between pr-4 pl-3 py-2 items-center gap-x-3 lg:rounded-sm text-sm font-medium leading-6 tracking-tighter`}
                             href={route("serie.watch", [
                                 serie.slug,
                                 video.order_num,
                             ])}
+                            aria-current={isActive ? "step" : undefined}
+                            className={`group flex min-h-12 items-center gap-3 rounded-md px-3 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                                isActive
+                                    ? "bg-muted text-foreground ring-1 ring-inset ring-border/70"
+                                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                            }`}
                         >
-                            <span className="flex items-center gap-x-4">
-                                <span className="line-clamp-1 flex items-center gap-x-2">
-                                    <span className="">{i + 1}.</span>
-                                    <span> {video.title}</span>
-                                </span>
+                            <span
+                                className={`w-5 shrink-0 text-center text-xs tabular-nums ${
+                                    isActive
+                                        ? "font-semibold text-foreground"
+                                        : "text-muted-foreground"
+                                }`}
+                            >
+                                {index + 1}
                             </span>
-                            <span className="flex items-center text-xs gap-x-2 [&>svg]:w-4 [&>svg]:h-4">
-                                <span>
-                                    {" "}
-                                    {convertSecondsToMinutes(
-                                        video.seconds_time
-                                    )}
-                                </span>
-                                {!video.is_free && !isUserSubscribed ? (
-                                    <LockIcon className="w-5 h-5" />
+                            <span className="min-w-0 flex-1 truncate font-medium">
+                                {video.title}
+                            </span>
+                            <span className="flex shrink-0 items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
+                                {convertSecondsToMinutes(video.seconds_time)}
+                                {isLocked ? (
+                                    <LockIcon
+                                        aria-hidden="true"
+                                        className="size-4"
+                                    />
                                 ) : (
-                                    <UnlockIcon className="w-5 h-5" />
+                                    <UnlockIcon
+                                        aria-hidden="true"
+                                        className="size-4"
+                                    />
                                 )}
                             </span>
                         </Link>
                     </li>
-                ))}
-            </ul>
-        </li>
+                );
+            })}
+        </ul>
     );
 }
 
